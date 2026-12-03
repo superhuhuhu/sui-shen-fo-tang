@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>随身佛堂</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: dark;
+  --bg:#22100a; --surface:#3b130b; --surface2:#52271a;
+  --text:#f9e7d2; --dim:#cfa583; --border:#6c2e1d;
+  --accent:#e4a16d; --accent-deep:#c87a55; --radius:14px;
+  --serif:"Noto Serif SC","Songti SC","STSong",serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-size:16px;line-height:1.5;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;min-height:36px}
+button:disabled{cursor:default}
+input,select,textarea{font:inherit;min-height:36px}
+img{display:block}
+.serif{font-family:var(--serif)}
+#app{min-height:100dvh;display:flex;flex-direction:column}
+main{flex:1;width:100%}
+.wrap{margin:0 auto;width:100%;max-width:36rem;padding:0 1rem}
+nav.mainnav{position:sticky;bottom:0;z-index:30;border-top:1px solid var(--border);background:rgba(59,19,11,.96);padding-bottom:env(safe-area-inset-bottom);backdrop-filter:blur(6px)}
+nav.mainnav .grid{margin:0 auto;display:grid;max-width:36rem;grid-template-columns:repeat(3,1fr)}
+.navbtn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 0;font-size:12px;color:var(--dim)}
+.navbtn.active{color:var(--accent)}
+.navbtn svg{width:21px;height:21px}
+.btn-deep{background:var(--accent-deep);color:#fff7ea;border-radius:10px;padding:10px 16px;font-weight:500}
+.btn-deep:disabled{opacity:.5}
+.btn-ghost{border:1px solid var(--border);border-radius:10px;padding:9px 16px;color:var(--text)}
+.btn-soft{background:var(--surface2);border-radius:10px;padding:9px 16px;color:var(--text)}
+.btn-soft:disabled,.btn-ghost:disabled{opacity:.55}
+.input{width:100%;border:1px solid var(--border);border-radius:10px;background:var(--bg);padding:10px 12px;color:var(--text)}
+.input::placeholder{color:var(--dim)}
+select.input{background:var(--surface)}
+textarea.input{resize:vertical;line-height:1.75}
+.err{color:#fca5a5;font-size:14px}
+.dim{color:var(--dim)}
+.small{font-size:12px}
+@keyframes flicker{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.75;transform:scale(.92)}}
+.flame-on{animation:flicker 1.6s ease-in-out infinite}
+@keyframes smoke{0%{opacity:0;transform:translateY(0)}30%{opacity:.8}100%{opacity:0;transform:translateY(-14px)}}
+.smoke-on{animation:smoke 2.8s ease-out infinite}
+@media (prefers-reduced-motion: reduce){.flame-on,.smoke-on{animation:none}}
+.themecard{display:block;width:100%;text-align:left;overflow:hidden;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);box-shadow:0 10px 24px rgba(0,0,0,.35);padding:0}
+.themecard:disabled{opacity:.6}
+.themecard .scene{position:relative}
+.themecard .scene>img.room{width:100%}
+.tagchip{position:absolute;bottom:8px;right:8px;border-radius:999px;background:rgba(0,0,0,.55);padding:2px 8px;font-size:11px;color:#fde68a}
+.roombox{position:relative;margin-top:12px;overflow:hidden;border-radius:var(--radius);border:1px solid var(--border);box-shadow:0 18px 36px rgba(0,0,0,.45)}
+.roombox>img.room{width:100%}
+.tint{pointer-events:none;position:absolute;inset:0;transition:background 1s}
+.nichebtn{position:absolute;padding:0;min-height:0}
+.nichebtn .inner{position:relative;display:block;height:100%;width:100%;overflow:hidden}
+.nichebtn img.fill{height:100%;width:100%;object-fit:cover}
+.nichebtn img.contain{position:relative;height:100%;width:100%;object-fit:contain}
+.nichebtn img.backdrop{position:absolute;inset:0;height:100%;width:100%;object-fit:cover}
+.nichebtn .inshadow{pointer-events:none;position:absolute;inset:0;box-shadow:inset 0 0 10px rgba(30,12,2,.45)}
+.nichelabel{position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);white-space:nowrap;border-radius:999px;background:rgba(0,0,0,.6);padding:2px 10px;font-size:11px;color:#fde68a}
+.pill{border:1px solid var(--border);border-radius:999px;padding:4px 12px;font-size:12px;color:var(--dim)}
+.offgrid{margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.offcard{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);padding:12px 14px}
+.offcard .row{display:flex;align-items:center;gap:8px}
+.offcard .st{margin-left:auto;font-size:12px;color:var(--dim)}
+.offcard .st.fresh{color:#6ee7b7}
+.offcard button{margin-top:10px;width:100%;border-radius:10px;background:var(--surface2);padding:8px 12px;font-size:14px;color:var(--text)}
+.offcard button:disabled{opacity:.6}
+.offcard svg{width:20px;height:20px;color:var(--accent)}
+.sheetwrap{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.6)}
+.sheet{max-height:88dvh;width:100%;max-width:36rem;overflow-y:auto;border-radius:16px 16px 0 0;background:var(--surface);padding:16px 20px 32px}
+.sheethead{display:flex;align-items:center;justify-content:space-between}
+.iconbtn{padding:8px;color:var(--dim);display:inline-flex}
+.iconbtn svg{width:22px;height:22px}
+.deitygrid{margin-top:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.deityopt{overflow:hidden;border-radius:12px;border:2px solid transparent;background:var(--surface2);text-align:left;padding:0}
+.deityopt.sel{border-color:var(--accent)}
+.deityopt img{height:128px;width:100%;object-fit:cover;object-position:top}
+.deityopt .cap{display:block;padding:6px 8px}
+.switchrow{display:flex;min-height:48px;align-items:center;gap:12px;padding:8px 0}
+.switch{margin-left:auto;display:flex;height:32px;width:56px;flex-shrink:0;align-items:center;border-radius:999px;padding:0 4px;background:var(--border);transition:background .2s}
+.switch.on{background:var(--accent-deep)}
+.switch .knob{height:24px;width:24px;border-radius:50%;background:#fff7ea;transition:transform .2s}
+.switch.on .knob{transform:translateX(24px)}
+.guide{margin-top:20px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);padding:16px}
+.guide label{display:flex;min-height:40px;cursor:pointer;align-items:center;gap:10px;font-size:14px;padding:2px 0}
+.guide input[type=checkbox]{width:20px;height:20px;flex-shrink:0;accent-color:#c87a55;min-height:0}
+.guide .done{color:var(--dim);text-decoration:line-through}
+.practicebox{display:flex;flex-direction:column;height:calc(100dvh - 62px)}
+.typetabs{display:flex;align-items:center;gap:6px}
+.typetab{flex:1;border-radius:999px;padding:8px;font-size:14px;border:1px solid var(--border);color:var(--dim)}
+.typetab.sel{background:var(--accent-deep);font-weight:500;color:#fff7ea;border-color:transparent}
+.deitystage{position:relative;margin-top:12px;height:27dvh;flex-shrink:0;overflow:hidden;border-radius:var(--radius);border:1px solid var(--border);background:#171310}
+.deitystage>img.main{height:100%;width:100%;object-fit:contain}
+.deitystage>img.main.rel{position:relative}
+.deitystage>img.bd{position:absolute;inset:0;height:100%;width:100%;object-fit:cover}
+.deitychips{position:absolute;left:0;right:0;bottom:0;display:flex;gap:6px;overflow-x:auto;padding:24px 12px 8px;background:linear-gradient(to top,rgba(0,0,0,.75),transparent)}
+.chip{flex-shrink:0;border-radius:999px;padding:4px 10px;font-size:12px;background:rgba(0,0,0,.5);color:#fde68a;min-height:32px}
+.chip.sel{background:var(--accent);font-weight:500;color:#2a1408}
+.lyricbox{position:relative;margin-top:8px;min-height:0;flex:1;overflow:hidden;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface)}
+.lyricscroll{height:100%;overflow-y:auto;padding:0 20px}
+.lyricline{display:flex;align-items:center;justify-content:center;text-align:center;transition:all .3s;font-family:var(--serif)}
+.lyricline.on{font-size:20px;font-weight:600;color:var(--text)}
+.lyricline.off{font-size:16px;color:var(--dim);opacity:.6}
+.speedgroup{display:flex;overflow:hidden;border-radius:999px;border:1px solid var(--border);margin-left:auto}
+.speedgroup button{padding:8px 16px;font-size:14px;color:var(--dim)}
+.speedgroup button.sel{background:var(--accent-deep);color:#fff7ea}
+.bigcount{font-family:var(--serif);font-size:36px;font-weight:600;font-variant-numeric:tabular-nums}
+.plusbtn{display:flex;height:56px;width:56px;align-items:center;justify-content:center;border-radius:50%;background:var(--accent-deep);color:#fff7ea;box-shadow:0 8px 18px rgba(0,0,0,.4)}
+.plusbtn:disabled{opacity:.4}
+.plusbtn svg{width:28px;height:28px}
+.radiolabel{display:flex;min-height:44px;cursor:pointer;align-items:center;gap:10px;border-radius:10px;border:1px solid var(--border);padding:8px 12px}
+.radiolabel input{width:20px;height:20px;accent-color:#c87a55;min-height:0}
+.pickcard{display:flex;width:100%;align-items:center;gap:16px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);padding:16px 20px;text-align:left}
+.pickicon{display:flex;height:44px;width:44px;flex-shrink:0;align-items:center;justify-content:center;border-radius:50%;background:var(--surface2);color:var(--accent)}
+.pickicon svg{width:22px;height:22px}
+.secttl{font-family:var(--serif);margin-top:28px;font-size:18px;font-weight:600}
+.themegrid{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.themeopt{border-radius:var(--radius);border:1px solid var(--border);padding:12px 16px;text-align:left;background:var(--surface)}
+.themeopt.sel{border-color:var(--accent);background:var(--surface2)}
+.skingrid{margin-top:8px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.skinopt{overflow:hidden;border-radius:var(--radius);border:1px solid var(--border);text-align:left;background:var(--surface);padding:0}
+.skinopt.sel{border-color:var(--accent);background:var(--surface2)}
+.skinopt img{height:96px;width:100%;object-fit:cover}
+.totalgrid{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.totalcard{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);padding:12px 16px}
+.sessionlist{margin-top:16px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);padding:0 16px}
+.sessionlist li{display:flex;min-height:44px;align-items:center;gap:8px;padding:8px 0;font-size:14px;border-bottom:1px solid var(--border);list-style:none}
+.sessionlist li:last-child{border-bottom:none}
+.scrlist li{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);padding:12px 16px;list-style:none}
+.clamp2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.overlaycenter{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.7)}
+@media (min-width:640px){.overlaycenter{align-items:center}}
+.guidebox{display:flex;max-height:88dvh;width:100%;max-width:36rem;flex-direction:column;border-radius:16px 16px 0 0;background:var(--surface)}
+@media (min-width:640px){.guidebox{border-radius:16px}}
+.guidebox .body{overflow-y:auto;padding:16px 20px}
+.guidebox a{color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+ul.disc{list-style:disc;padding-left:20px}
+ul.disc li{margin-top:4px}
+h1.pagetitle{font-family:var(--serif);font-size:24px;font-weight:600}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<input type="file" id="deity-file" accept="image/*" style="display:none" aria-label="选择造像图片">
+<script>
+"use strict";
+/* ================= icons (inline SVG, lucide-style) ================= */
+function ic(paths, size){
+  return '<svg width="'+(size||20)+'" height="'+(size||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths+'</svg>';
+}
+var ICONS = {
+  home: '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
+  book: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+  user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  chevR: '<path d="m9 18 6-6-6-6"/>',
+  x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+  undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"/>',
+  play: '<polygon points="6 3 20 12 6 21 6 3" fill="currentColor" stroke="none"/>',
+  pause: '<rect x="5" y="4" width="4.5" height="16" rx="1" fill="currentColor" stroke="none"/><rect x="14.5" y="4" width="4.5" height="16" rx="1" fill="currentColor" stroke="none"/>',
+  bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+  bellOff: '<path d="M8.7 3A6 6 0 0 1 18 8c0 2.4.6 4.2 1.3 5.7"/><path d="M17 17H3s3-2 3-9a4.7 4.7 0 0 1 .5-2.3"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="m2 2 20 20"/>',
+  timer: '<path d="M10 2h4"/><path d="M12 14v-4"/><circle cx="12" cy="14" r="8"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+  pencil: '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
+  trash: '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/>',
+  droplets: '<path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"/><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/>',
+  flame: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+  flower: '<circle cx="12" cy="12" r="2.2"/><path d="M12 9.8c-1.8-1-2.6-2.6-2.2-4.6 1.8.2 3.2 1.2 3.9 2.8"/><path d="M14 10.6c1.9-.6 3.6-.1 5 1.4-1.2 1.4-2.9 2-4.6 1.6"/><path d="M13.4 13.9c.9 1.7.7 3.5-.5 5.1-1.6-.9-2.6-2.4-2.8-4.2"/><path d="M10 13.9c-1.7.9-3.5.7-5.1-.5.9-1.6 2.4-2.6 4.2-2.8"/><path d="M10.1 10.5C8.4 9.8 7.3 8.3 7 6.4c1.9-.1 3.6.7 4.7 2.1"/>',
+  wind: '<path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/>',
+  sparkles: '<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"/>',
+  triangle: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>',
+  landmark: '<line x1="3" x2="21" y1="22" y2="22"/><line x1="6" x2="6" y1="18" y2="11"/><line x1="10" x2="10" y1="18" y2="11"/><line x1="14" x2="14" y1="18" y2="11"/><line x1="18" x2="18" y1="18" y2="11"/><polygon points="12 2 20 7 4 7"/>',
+  gradcap: '<path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/><path d="M22 10v6"/>',
+  imgplus: '<path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/><path d="M19 3v6"/><path d="M22 6h-6"/>',
+  person: '<circle cx="12" cy="5" r="1.6"/><path d="m9 20 3-6 3 6"/><path d="m6 8 6 2 6-2"/><path d="M12 10v4"/>',
+  waves: '<path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>'
+};
+var OFFERING_ICON = { water:"droplets", flower:"flower", lamp:"flame", incense:"wind", fruit:"sparkles", torma:"triangle", mandala:"landmark" };
+
+/* ================= catalogue data (ported from the original app) ================= */
+var A = "assets/";
+var DEITIES = {
+  han: [
+    { id:"han-amitabha", name:"阿弥陀佛", style:"立轴淡彩 · 圆形背光", img:A+"han-amitabha.webp", nicheImg:A+"han-amitabha-niche.webp" },
+    { id:"han-guanyin", name:"观世音菩萨", style:"立轴淡彩 · 白衣杨枝", img:A+"han-guanyin.webp", nicheImg:A+"han-guanyin-niche.webp" },
+    { id:"han-dizang", name:"地藏菩萨", style:"立轴淡彩 · 锡杖明珠", img:A+"han-dizang.webp", nicheImg:A+"han-dizang-niche.webp" }
+  ],
+  tibetan: [
+    { id:"tib-mahakala", name:"大黑天", style:"唐卡浓彩 · 深蓝忿怒相", img:A+"tib-mahakala.webp", nicheImg:A+"tib-mahakala-niche.webp" },
+    { id:"tib-tara", name:"绿度母", style:"唐卡浓彩 · 绿身青莲", img:A+"tib-tara.webp", nicheImg:A+"tib-tara-niche.webp" },
+    { id:"tib-manjushri", name:"文殊菩萨", style:"唐卡浓彩 · 橙身慧剑", img:A+"tib-manjushri.webp", nicheImg:A+"tib-manjushri-niche.webp" }
+  ]
+};
+var CUSTOM_BACKDROP = { han:A+"backdrop-han.webp", tibetan:A+"backdrop-tibetan.webp" };
+function findDeity(theme, id){ var l = DEITIES[theme]; for (var i=0;i<l.length;i++) if (l[i].id===id) return l[i]; return l[0]; }
+
+var ALTAR_HAN = [
+  { key:"flower", img:A+"offer-han-flower.webp", left:"36.67%", top:"55.64%", width:"14.03%", height:"13.24%" },
+  { key:"lamp", img:A+"offer-han-lamp.webp", imgUnlit:A+"offer-han-lamp-unlit.webp", left:"29.72%", top:"57.72%", width:"8.89%", height:"10.17%", glow:{x:"56%",y:"36%"} },
+  { key:"incense", img:A+"offer-han-incense.webp", left:"48.47%", top:"52.22%", width:"16.94%", height:"16.91%" },
+  { key:"fruit", img:A+"offer-fruit.webp", left:"64.55%", top:"63.04%", width:"10.50%", height:"7.04%" },
+  { key:"water", img:A+"offer-water-bowl.webp", left:"74.85%", top:"62.91%", width:"9.50%", height:"7.50%" }
+];
+var ALTAR_TIB = [
+  { key:"incense", img:A+"offer-tib-incense.webp", left:"56.11%", top:"32.48%", width:"12.22%", height:"29.17%" },
+  { key:"water", img:A+"offer-tib-water.webp", left:"18.19%", top:"56.07%", width:"40.28%", height:"5.58%" },
+  { key:"flower", img:A+"offer-tib-flower.webp", left:"75.56%", top:"57.11%", width:"12.08%", height:"12.01%" },
+  { key:"lamp", img:A+"offer-tib-lamp-right.webp", imgUnlit:A+"offer-tib-lamp-right-unlit.webp", left:"67.92%", top:"59.31%", width:"12.78%", height:"11.64%", glow:{x:"50%",y:"20%"} },
+  { key:"mandala", img:A+"offer-tib-mandala.webp", left:"53.33%", top:"63.24%", width:"16.94%", height:"8.33%" },
+  { key:"torma", img:A+"offer-tib-torma.webp", left:"42.20%", top:"62.40%", width:"10.00%", height:"10.42%" },
+  { key:"fruit", img:A+"offer-fruit.webp", left:"30.60%", top:"65.03%", width:"11.00%", height:"7.38%" },
+  { key:"lamp", img:A+"offer-tib-lamp-left.webp", imgUnlit:A+"offer-tib-lamp-left-unlit.webp", left:"11.25%", top:"63.71%", width:"11.30%", height:"8.81%", glow:{x:"52%",y:"30%"} }
+];
+var SKINS = {
+  han: [
+    { id:"classic", name:"黏土暖光", desc:"月白墙 · 朱红柱 · 竹帘木格窗", hall:A+"hall-han-clean.webp",
+      niche:{left:"47.4%",top:"24.8%",width:"22.4%",height:"30.4%"}, altar:ALTAR_HAN },
+    { id:"bamboo", name:"竹林清晨", desc:"青瓷绿墙 · 窗外竹林雾气 · 深绿金纹桌布", hall:A+"hall-han-bamboo.webp",
+      niche:{left:"50.5%",top:"26.4%",width:"17.9%",height:"26.5%"},
+      altar:[
+        { key:"lamp", img:A+"offer-han-lamp.webp", imgUnlit:A+"offer-han-lamp-unlit.webp", left:"31.79%", top:"59.70%", width:"7.43%", height:"8.50%", glow:{x:"56%",y:"36%"} },
+        { key:"flower", img:A+"offer-han-flower.webp", left:"38.91%", top:"56.20%", width:"12.19%", height:"11.50%" },
+        { key:"incense", img:A+"offer-han-incense.webp", left:"50.80%", top:"55.53%", width:"13.20%", height:"13.17%" },
+        { key:"water", img:A+"offer-water-bowl.webp", left:"67.05%", top:"62.88%", width:"7.00%", height:"5.52%" },
+        { key:"fruit", img:A+"offer-fruit.webp", left:"74.60%", top:"64.44%", width:"7.70%", height:"5.16%" }
+      ] },
+    { id:"maple", name:"红叶黄昏", desc:"暖赭墙 · 朱红柱 · 窗外红枫夕阳", hall:A+"hall-han-maple.webp",
+      niche:{left:"49.6%",top:"26.4%",width:"18.3%",height:"27.0%"},
+      altar:[
+        { key:"lamp", img:A+"offer-han-lamp.webp", imgUnlit:A+"offer-han-lamp-unlit.webp", left:"31.10%", top:"60.70%", width:"6.90%", height:"7.90%", glow:{x:"56%",y:"36%"} },
+        { key:"flower", img:A+"offer-han-flower.webp", left:"37.85%", top:"56.50%", width:"12.40%", height:"11.70%" },
+        { key:"incense", img:A+"offer-han-incense.webp", left:"50.10%", top:"55.83%", width:"13.40%", height:"13.37%" },
+        { key:"water", img:A+"offer-water-bowl.webp", left:"66.70%", top:"63.38%", width:"7.00%", height:"5.52%" },
+        { key:"fruit", img:A+"offer-fruit.webp", left:"74.40%", top:"64.67%", width:"7.80%", height:"5.23%" }
+      ] }
+  ],
+  tibetan: [
+    { id:"classic", name:"黏土经堂", desc:"暗红经堂 · 唐卡挂龛 · 门外雪山经幡", hall:A+"hall-tibetan-clean.webp",
+      niche:{left:"24.9%",top:"15.9%",width:"27.8%",height:"34.6%"}, altar:ALTAR_TIB },
+    { id:"lake", name:"高原湖光", desc:"浅色石墙 · 门外湖水雪山 · 白布彩织", hall:A+"hall-tib-lake.webp",
+      niche:{left:"24.7%",top:"16.0%",width:"27.0%",height:"34.0%"},
+      altar:[
+        { key:"incense", img:A+"offer-tib-incense-v3.webp", left:"56.95%", top:"45.50%", width:"6.99%", height:"11.90%" },
+        { key:"water", img:A+"offer-tib-water-v3.webp", left:"20.30%", top:"54.86%", width:"35.70%", height:"5.54%" },
+        { key:"flower", img:A+"offer-tib-flower.webp", left:"74.02%", top:"55.60%", width:"10.37%", height:"10.30%" },
+        { key:"lamp", img:A+"offer-tib-lamp-right-v3.webp", imgUnlit:A+"offer-tib-lamp-right-unlit-v3.webp", left:"67.70%", top:"59.50%", width:"8.70%", height:"8.50%", glow:{x:"50%",y:"16%"} },
+        { key:"mandala", img:A+"offer-tib-mandala-v3.webp", left:"53.80%", top:"63.27%", width:"13.00%", height:"7.83%" },
+        { key:"torma", img:A+"offer-tib-torma.webp", left:"42.60%", top:"62.40%", width:"9.50%", height:"9.90%" },
+        { key:"fruit", img:A+"offer-fruit.webp", left:"31.40%", top:"67.20%", width:"8.20%", height:"5.50%" },
+        { key:"lamp", img:A+"offer-tib-lamp-left.webp", imgUnlit:A+"offer-tib-lamp-left-unlit.webp", left:"11.50%", top:"65.34%", width:"10.60%", height:"8.26%", glow:{x:"52%",y:"30%"} }
+      ] },
+    { id:"redearth", name:"红土晚霞", desc:"陶土墙 · 鎏金柱饰 · 门外红土崖壁晚霞", hall:A+"hall-tib-redearth.webp",
+      niche:{left:"26.0%",top:"17.6%",width:"24.3%",height:"31.3%"},
+      altar:[
+        { key:"incense", img:A+"offer-tib-incense-v3.webp", left:"56.69%", top:"44.50%", width:"7.51%", height:"12.80%" },
+        { key:"water", img:A+"offer-tib-water-v3.webp", left:"20.90%", top:"54.76%", width:"35.00%", height:"5.44%" },
+        { key:"flower", img:A+"offer-tib-flower.webp", left:"73.47%", top:"55.50%", width:"9.56%", height:"9.50%" },
+        { key:"lamp", img:A+"offer-tib-lamp-right-v3.webp", imgUnlit:A+"offer-tib-lamp-right-unlit-v3.webp", left:"67.60%", top:"58.99%", width:"8.20%", height:"8.01%", glow:{x:"50%",y:"16%"} },
+        { key:"mandala", img:A+"offer-tib-mandala-v3.webp", left:"53.90%", top:"62.05%", width:"12.70%", height:"7.65%" },
+        { key:"torma", img:A+"offer-tib-torma.webp", left:"42.70%", top:"61.11%", width:"9.40%", height:"9.79%" },
+        { key:"fruit", img:A+"offer-fruit.webp", left:"31.80%", top:"65.81%", width:"7.90%", height:"5.29%" },
+        { key:"lamp", img:A+"offer-tib-lamp-left.webp", imgUnlit:A+"offer-tib-lamp-left-unlit.webp", left:"12.20%", top:"64.31%", width:"10.00%", height:"7.79%", glow:{x:"52%",y:"30%"} }
+      ] }
+  ]
+};
+function findSkin(theme, id){ var l = SKINS[theme]; for (var i=0;i<l.length;i++) if (l[i].id===id) return l[i]; return l[0]; }
+
+var HOUR = 3600000;
+var OFFERINGS = [
+  { key:"water", name:"供水", action:"添水", freshLabel:"水满", staleLabel:"待添水", emptyLabel:"待添水", lifetimeMs:8*HOUR, themes:["han","tibetan"] },
+  { key:"flower", name:"鲜花", action:"换新花", freshLabel:"花开正好", staleLabel:"花将枯", emptyLabel:"待换新", lifetimeMs:72*HOUR, themes:["han","tibetan"] },
+  { key:"lamp", name:"供灯", action:"点灯", freshLabel:"灯明", staleLabel:"灯将尽", emptyLabel:"未点", lifetimeMs:4*HOUR, themes:["han","tibetan"] },
+  { key:"incense", name:"香炉", action:"上香", freshLabel:"香烟正盛", staleLabel:"香将尽", emptyLabel:"未上香", lifetimeMs:45*60000, themes:["han","tibetan"] },
+  { key:"fruit", name:"供果", action:"换新果", freshLabel:"果鲜", staleLabel:"果将陈", emptyLabel:"待换新", lifetimeMs:72*HOUR, themes:["han","tibetan"] },
+  { key:"torma", name:"朵玛", action:"换新朵玛", freshLabel:"新置", staleLabel:"将到期", emptyLabel:"待换新", lifetimeMs:7*24*HOUR, themes:["tibetan"] },
+  { key:"mandala", name:"曼扎", action:"重新陈设", freshLabel:"已陈设", staleLabel:"已陈设", emptyLabel:"待陈设", lifetimeMs:30*24*HOUR, themes:["tibetan"] }
+];
+function offeringDef(key){ for (var i=0;i<OFFERINGS.length;i++) if (OFFERINGS[i].key===key) return OFFERINGS[i]; return null; }
+function offeringState(def, since, now){
+  if (!since) return "empty";
+  var age = now - since;
+  if (age >= def.lifetimeMs) return "empty";
+  if (age >= def.lifetimeMs * 0.75) return "stale";
+  return "fresh";
+}
+function shichenFor(hour){
+  if (hour>=5 && hour<7) return { name:"卯时", note:"晨雾未散，天光冷蓝", tint:"rgba(70,90,140,0.20)" };
+  if (hour>=7 && hour<9) return { name:"辰时", note:"天光渐亮，暖白初透", tint:"rgba(255,230,180,0.08)" };
+  if (hour>=9 && hour<11) return { name:"巳时", note:"日光和煦", tint:"rgba(255,240,200,0.05)" };
+  if (hour>=11 && hour<13) return { name:"午时", note:"顶光最盛，室内明亮", tint:"rgba(255,244,214,0.02)" };
+  if (hour>=13 && hour<15) return { name:"未时", note:"日影西斜", tint:"rgba(255,210,150,0.08)" };
+  if (hour>=15 && hour<17) return { name:"申时", note:"侧光暖金", tint:"rgba(255,180,100,0.13)" };
+  if (hour>=17 && hour<19) return { name:"酉时", note:"夕照橙红", tint:"rgba(230,110,50,0.18)" };
+  if (hour>=19 && hour<21) return { name:"戌时", note:"烛火为主，室内暗暖", tint:"rgba(40,16,4,0.28)" };
+  if (hour>=21 && hour<23) return { name:"亥时", note:"夜深人静", tint:"rgba(16,18,44,0.34)" };
+  if (hour>=23 || hour<1) return { name:"子时", note:"夜阑，唯灯与月光", tint:"rgba(10,12,38,0.42)" };
+  if (hour>=1 && hour<3) return { name:"丑时", note:"夜阑，唯灯与月光", tint:"rgba(10,12,38,0.42)" };
+  return { name:"寅时", note:"黎明将至，微光初动", tint:"rgba(50,60,110,0.30)" };
+}
+
+/* Default scriptures: 《心经》玄奘译 / 《金刚经》鸠摩罗什译, one sentence per line. */
+var DEFAULT_SCRIPTURES = [
+  { name:"心经", body: ["般若波罗蜜多心经", "唐三藏法师玄奘译", "观自在菩萨，行深般若波罗蜜多时，照见五蕴皆空，度一切苦厄。", "舍利子，色不异空，空不异色；色即是空，空即是色。", "受想行识，亦复如是。", "舍利子，是诸法空相，不生不灭，不垢不净，不增不减。", "是故空中无色，无受想行识，无眼耳鼻舌身意，无色声香味触法，无眼界，乃至无意识界。", "无无明，亦无无明尽，乃至无老死，亦无老死尽。", "无苦集灭道，无智亦无得。", "以无所得故，菩提萨埵，依般若波罗蜜多故，心无挂碍；无挂碍故，无有恐怖，远离颠倒梦想，究竟涅槃。", "三世诸佛，依般若波罗蜜多故，得阿耨多罗三藐三菩提。", "故知般若波罗蜜多，是大神咒，是大明咒，是无上咒，是无等等咒，能除一切苦，真实不虚。", "故说般若波罗蜜多咒，即说咒曰：揭谛，揭谛，波罗揭谛，波罗僧揭谛，菩提萨婆诃。"].join("\n") },
+  { name:"金刚经", body: ["金刚般若波罗蜜经", "姚秦三藏法师鸠摩罗什译", "法会因由分第一", "如是我闻。", "一时，佛在舍卫国祇树给孤独园，与大比丘众千二百五十人俱。", "尔时，世尊食时，著衣持钵，入舍卫大城乞食。", "于其城中次第乞已，还至本处。", "饭食讫，收衣钵，洗足已，敷座而坐。", "善现启请分第二", "时，长老须菩提在大众中，即从座起，偏袒右肩，右膝著地，合掌恭敬而白佛言：", "“希有，世尊！如来善护念诸菩萨，善付嘱诸菩萨。", "世尊！善男子、善女人，发阿耨多罗三藐三菩提心，应云何住？云何降伏其心？”", "佛言：“善哉，善哉！须菩提！如汝所说，如来善护念诸菩萨，善付嘱诸菩萨。", "汝今谛听，当为汝说：善男子、善女人，发阿耨多罗三藐三菩提心，应如是住，如是降伏其心。”", "“唯然，世尊！愿乐欲闻。”", "大乘正宗分第三", "佛告须菩提：", "“诸菩萨摩诃萨应如是降伏其心：所有一切众生之类——若卵生、若胎生、若湿生、若化生、若有色、若无色、若有想、若无想、若非有想非无想，我皆令入无余涅槃而灭度之。", "如是灭度无量无数无边众生，实无众生得灭度者。", "何以故？须菩提！若菩萨有我相、人相、众生相、寿者相，即非菩萨。”", "妙行无住分第四", "“复次，须菩提！菩萨于法，应无所住，行于布施。", "所谓不住色布施，不住声香味触法布施。", "须菩提！菩萨应如是布施，不住于相。", "何以故？若菩萨不住相布施，其福德不可思量。", "须菩提！于意云何？东方虚空可思量不？”", "“不也，世尊！”", "“须菩提！南西北方四维上下虚空，可思量不？”", "“不也，世尊！”", "“须菩提！菩萨无住相布施，福德亦复如是不可思量。", "须菩提！菩萨但应如所教住。”", "如理实见分第五", "“须菩提！于意云何？可以身相见如来不？”", "“不也，世尊！不可以身相得见如来。", "何以故？如来所说身相，即非身相。”", "佛告须菩提：“凡所有相，皆是虚妄。若见诸相非相，则见如来。”", "正信希有分第六", "须菩提白佛言：“世尊！颇有众生，得闻如是言说章句，生实信不？”", "佛告须菩提：“莫作是说。", "如来灭后，后五百岁，有持戒修福者，于此章句能生信心，以此为实，当知是人，不于一佛二佛三四五佛而种善根，已于无量千万佛所种诸善根，闻是章句，乃至一念生净信者。", "须菩提！如来悉知悉见，是诸众生得如是无量福德。", "何以故？是诸众生无复我相、人相、众生相、寿者相；无法相，亦无非法相。", "何以故？是诸众生若心取相，则为著我、人、众生、寿者。", "若取法相，即著我、人、众生、寿者。", "何以故？若取非法相，即著我、人、众生、寿者。", "是故不应取法，不应取非法。", "以是义故，如来常说：汝等比丘，知我说法，如筏喻者，法尚应舍，何况非法。”", "无得无说分第七", "“须菩提！于意云何？如来得阿耨多罗三藐三菩提耶？如来有所说法耶？”", "须菩提言：“如我解佛所说义，无有定法名阿耨多罗三藐三菩提，亦无有定法，如来可说。", "何以故？如来所说法，皆不可取、不可说、非法、非非法。", "所以者何？一切贤圣，皆以无为法而有差别。”", "依法出生分第八", "“须菩提！于意云何？若人满三千大千世界七宝以用布施，是人所得福德，宁为多不？”", "须菩提言：“甚多，世尊！何以故？是福德即非福德性，是故如来说福德多。”", "“若复有人，于此经中受持，乃至四句偈等，为他人说，其福胜彼。", "何以故？须菩提！一切诸佛，及诸佛阿耨多罗三藐三菩提法，皆从此经出。", "须菩提！所谓佛法者，即非佛法。”", "一相无相分第九", "“须菩提！于意云何？须陀洹能作是念：‘我得须陀洹果’不？”", "须菩提言：“不也，世尊！何以故？须陀洹名为入流，而无所入，不入色声香味触法，是名须陀洹。”", "“须菩提！于意云何？斯陀含能作是念：‘我得斯陀含果’不？”", "须菩提言：“不也，世尊！何以故？斯陀含名一往来，而实无往来，是名斯陀含。”", "“须菩提！于意云何？阿那含能作是念：‘我得阿那含果’不？”", "须菩提言：“不也，世尊！何以故？阿那含名为不来，而实无不来，是故名阿那含。”", "“须菩提！于意云何？阿罗汉能作是念：‘我得阿罗汉道’不？”", "须菩提言：“不也，世尊！何以故？实无有法名阿罗汉。", "世尊！若阿罗汉作是念：‘我得阿罗汉道’，即为著我、人、众生、寿者。", "世尊！佛说我得无诤三昧，人中最为第一，是第一离欲阿罗汉。", "世尊！我不作是念：‘我是离欲阿罗汉’。", "世尊！我若作是念：‘我得阿罗汉道’，世尊则不说须菩提是乐阿兰那行者。", "以须菩提实无所行，而名须菩提是乐阿兰那行。”", "庄严净土分第十", "佛告须菩提：“于意云何？如来昔在然灯佛所，于法有所得不？”", "“不也，世尊！如来在然灯佛所，于法实无所得。”", "“须菩提！于意云何？菩萨庄严佛土不？”", "“不也，世尊！何以故？庄严佛土者，即非庄严，是名庄严。”", "“是故须菩提！诸菩萨摩诃萨应如是生清净心，不应住色生心，不应住声香味触法生心，应无所住而生其心。", "须菩提！譬如有人，身如须弥山王，于意云何？是身为大不？”", "须菩提言：“甚大，世尊！何以故？佛说非身，是名大身。”", "无为福胜分第十一", "“须菩提！如恒河中所有沙数，如是沙等恒河，于意云何？是诸恒河沙宁为多不？”", "须菩提言：“甚多，世尊！但诸恒河尚多无数，何况其沙？”", "“须菩提！我今实言告汝：若有善男子、善女人，以七宝满尔所恒河沙数三千大千世界，以用布施，得福多不？”", "须菩提言：“甚多，世尊！”", "佛告须菩提：“若善男子、善女人，于此经中，乃至受持四句偈等，为他人说，而此福德胜前福德。”", "尊重正教分第十二", "“复次，须菩提！随说是经，乃至四句偈等，当知此处，一切世间天人阿修罗，皆应供养，如佛塔庙，何况有人尽能受持读诵。", "须菩提！当知是人成就最上第一希有之法，若是经典所在之处，则为有佛，若尊重弟子。”", "如法受持分第十三", "尔时，须菩提白佛言：“世尊！当何名此经？我等云何奉持？”", "佛告须菩提：“是经名为《金刚般若波罗蜜》，以是名字，汝当奉持。", "所以者何？须菩提！佛说般若波罗蜜，则非般若波罗蜜，是名般若波罗蜜。", "须菩提！于意云何？如来有所说法不？”", "须菩提白佛言：“世尊！如来无所说。”", "“须菩提！于意云何？三千大千世界所有微尘，是为多不？”", "须菩提言：“甚多，世尊！”", "“须菩提！诸微尘，如来说非微尘，是名微尘。", "如来说世界，非世界，是名世界。", "须菩提！于意云何？可以三十二相见如来不？”", "“不也，世尊！不可以三十二相得见如来。", "何以故？如来说三十二相，即是非相，是名三十二相。”", "“须菩提！若有善男子、善女人，以恒河沙等身命布施；若复有人，于此经中，乃至受持四句偈等，为他人说，其福甚多。”", "离相寂灭分第十四", "尔时，须菩提闻说是经，深解义趣，涕泪悲泣，而白佛言：", "“希有，世尊！佛说如是甚深经典，我从昔来所得慧眼，未曾得闻如是之经。", "世尊！若复有人得闻是经，信心清净，则生实相，当知是人，成就第一希有功德。", "世尊！是实相者，则是非相，是故如来说名实相。", "世尊！我今得闻如是经典，信解受持，不足为难。", "若当来世，后五百岁，其有众生，得闻是经，信解受持，是人则为第一希有。", "何以故？此人无我相、人相、众生相、寿者相。", "所以者何？我相即是非相，人相、众生相、寿者相即是非相。", "何以故？离一切诸相，则名诸佛。”", "佛告须菩提：“如是！如是！若复有人，得闻是经，不惊、不怖、不畏，当知是人甚为希有。", "何以故？须菩提！如来说第一波罗蜜，则非第一波罗蜜，是名第一波罗蜜。", "须菩提！忍辱波罗蜜，如来说非忍辱波罗蜜，是名忍辱波罗蜜。", "何以故？须菩提！如我昔为歌利王割截身体，我于尔时，无我相、无人相、无众生相、无寿者相。", "何以故？我于往昔节节支解时，若有我相、人相、众生相、寿者相，应生嗔恨。", "须菩提！又念过去于五百世作忍辱仙人，于尔所世，无我相、无人相、无众生相、无寿者相。", "是故须菩提！诸菩萨应离一切相，发阿耨多罗三藐三菩提心。", "不应住色生心，不应住声香味触法生心，应生无所住心。", "若心有住，则为非住。", "是故佛说：菩萨心不应住色布施。", "须菩提！菩萨为利益一切众生故，应如是布施。", "如来说：一切诸相，即是非相。又说：一切众生，则非众生。", "须菩提！如来是真语者、实语者、如语者、不诳语者、不异语者。", "须菩提！如来所得法，此法无实无虚。", "须菩提！若菩萨心住于法而行布施，如人入暗，则无所见；若菩萨心不住法而行布施，如人有目，日光明照，见种种色。", "须菩提！当来之世，若有善男子、善女人，能于此经受持读诵，则为如来以佛智慧，悉知是人，悉见是人，皆得成就无量无边功德。”", "持经功德分第十五", "“须菩提！若有善男子、善女人，初日分以恒河沙等身布施，中日分复以恒河沙等身布施，后日分亦以恒河沙等身布施，如是无量百千万亿劫以身布施。", "若复有人，闻此经典，信心不逆，其福胜彼，何况书写、受持、读诵、为人解说。", "须菩提！以要言之，是经有不可思议、不可称量、无边功德。", "如来为发大乘者说，为发最上乘者说。", "若有人能受持读诵，广为人说，如来悉知是人，悉见是人，皆得成就不可量、不可称、无有边、不可思议功德。", "如是人等，则为荷担如来阿耨多罗三藐三菩提。", "何以故？须菩提！若乐小法者，著我见、人见、众生见、寿者见，则于此经不能听受读诵、为人解说。", "须菩提！在在处处，若有此经，一切世间天、人、阿修罗所应供养；当知此处，则为是塔，皆应恭敬作礼围绕，以诸华香而散其处。”", "能净业障分第十六", "“复次，须菩提！善男子、善女人，受持读诵此经，若为人轻贱，是人先世罪业，应堕恶道，以今世人轻贱故，先世罪业则为消灭，当得阿耨多罗三藐三菩提。", "须菩提！我念过去无量阿僧祇劫，于然灯佛前，得值八百四千万亿那由他诸佛，悉皆供养承事，无空过者。", "若复有人，于后末世，能受持读诵此经，所得功德，于我所供养诸佛功德，百分不及一，千万亿分、乃至算数譬喻所不能及。", "须菩提！若善男子、善女人，于后末世，有受持读诵此经，所得功德，我若具说者，或有人闻，心则狂乱，狐疑不信。", "须菩提！当知是经义不可思议，果报亦不可思议。”", "究竟无我分第十七", "尔时，须菩提白佛言：“世尊！善男子、善女人，发阿耨多罗三藐三菩提心，云何应住？云何降伏其心？”", "佛告须菩提：“善男子、善女人，发阿耨多罗三藐三菩提者，当生如是心：我应灭度一切众生。", "灭度一切众生已，而无有一众生实灭度者。", "何以故？须菩提！若菩萨有我相、人相、众生相、寿者相，则非菩萨。", "所以者何？须菩提！实无有法发阿耨多罗三藐三菩提者。", "须菩提！于意云何？如来于然灯佛所，有法得阿耨多罗三藐三菩提不？”", "“不也，世尊！如我解佛所说义，佛于然灯佛所，无有法得阿耨多罗三藐三菩提。”", "佛言：“如是！如是！须菩提！实无有法，如来得阿耨多罗三藐三菩提。", "须菩提！若有法，如来得阿耨多罗三藐三菩提，然灯佛则不与我授记：‘汝于来世，当得作佛，号释迦牟尼。’", "以实无有法得阿耨多罗三藐三菩提，是故然灯佛与我授记，作是言：‘汝于来世，当得作佛，号释迦牟尼。’", "何以故？如来者，即诸法如义。", "若有人言：‘如来得阿耨多罗三藐三菩提。’须菩提！实无有法，佛得阿耨多罗三藐三菩提。", "须菩提！如来所得阿耨多罗三藐三菩提，于是中无实无虚，是故如来说：一切法皆是佛法。", "须菩提！所言一切法者，即非一切法，是故名一切法。", "须菩提！譬如人身长大。”", "须菩提言：“世尊！如来说人身长大，则为非大身，是名大身。”", "“须菩提！菩萨亦如是。若作是言：‘我当灭度无量众生。’则不名菩萨。", "何以故？须菩提！实无有法名为菩萨。", "是故佛说：一切法无我、无人、无众生、无寿者。", "须菩提！若菩萨作是言：‘我当庄严佛土。’是不名菩萨。", "何以故？如来说庄严佛土者，即非庄严，是名庄严。", "须菩提！若菩萨通达无我法者，如来说名真是菩萨。”", "一体同观分第十八", "“须菩提！于意云何？如来有肉眼不？”", "“如是，世尊！如来有肉眼。”", "“须菩提！于意云何？如来有天眼不？”", "“如是，世尊！如来有天眼。”", "“须菩提！于意云何？如来有慧眼不？”", "“如是，世尊！如来有慧眼。”", "“须菩提！于意云何？如来有法眼不？”", "“如是，世尊！如来有法眼。”", "“须菩提！于意云何？如来有佛眼不？”", "“如是，世尊！如来有佛眼。”", "“须菩提！于意云何？如一恒河中所有沙，佛说是沙不？”", "“如是，世尊！如来说是沙。”", "“须菩提！于意云何？如是沙等恒河，是诸恒河所有沙数佛世界，如是宁为多不？”", "“甚多，世尊！”", "佛告须菩提：“尔所国土中，所有众生，若干种心，如来悉知。", "何以故？如来说诸心，皆为非心，是名为心。", "所以者何？须菩提！过去心不可得，现在心不可得，未来心不可得。”", "法界通化分第十九", "“须菩提！于意云何？若有人满三千大千世界七宝以用布施，是人以是因缘，得福多不？”", "“如是，世尊！此人以是因缘，得福甚多。”", "“须菩提！若福德有实，如来不说得福德多；以福德无故，如来说得福德多。”", "离色离相分第二十", "“须菩提！于意云何？佛可以具足色身见不？”", "“不也，世尊！如来不应以具足色身见。", "何以故？如来说具足色身，即非具足色身，是名具足色身。”", "“须菩提！于意云何？如来可以具足诸相见不？”", "“不也，世尊！如来不应以具足诸相见。", "何以故？如来说诸相具足，即非诸相具足，是名诸相具足。”", "非说所说分第二十一", "“须菩提！汝勿谓如来作是念：‘我当有所说法。’莫作是念！", "何以故？若人言：如来有所说法，即为谤佛，不能解我所说故。", "须菩提！说法者，无法可说，是名说法。”", "尔时，慧命须菩提白佛言：“世尊！颇有众生，于未来世，闻说是法，生信心不？”", "佛言：“须菩提！彼非众生，非不众生。", "何以故？须菩提！众生众生者，如来说非众生，是名众生。”", "无法可得分第二十二", "须菩提白佛言：“世尊！佛得阿耨多罗三藐三菩提，为无所得耶？”", "佛言：“如是！如是！须菩提！我于阿耨多罗三藐三菩提，乃至无有少法可得，是名阿耨多罗三藐三菩提。”", "净心行善分第二十三", "“复次，须菩提！是法平等，无有高下，是名阿耨多罗三藐三菩提。", "以无我、无人、无众生、无寿者，修一切善法，则得阿耨多罗三藐三菩提。", "须菩提！所言善法者，如来说即非善法，是名善法。”", "福智无比分第二十四", "“须菩提！若三千大千世界中，所有须弥山王，如是等七宝聚，有人持用布施；若人以此般若波罗蜜经，乃至四句偈等，受持、读诵、为他人说，于前福德百分不及一，百千万亿分，乃至算数譬喻所不能及。”", "化无所化分第二十五", "“须菩提！于意云何？汝等勿谓如来作是念：‘我当度众生。’须菩提！莫作是念！", "何以故？实无有众生如来度者。", "若有众生如来度者，如来则有我、人、众生、寿者。", "须菩提！如来说有我者，则非有我，而凡夫之人以为有我。", "须菩提！凡夫者，如来说即非凡夫，是名凡夫。”", "法身非相分第二十六", "“须菩提！于意云何？可以三十二相观如来不？”", "须菩提言：“如是，如是，以三十二相观如来。”", "佛言：“须菩提！若以三十二相观如来者，转轮圣王则是如来。”", "须菩提白佛言：“世尊！如我解佛所说义，不应以三十二相观如来。”", "尔时，世尊而说偈言：", "“若以色见我，以音声求我，是人行邪道，不能见如来。”", "无断无灭分第二十七", "“须菩提！汝若作是念：‘如来不以具足相故，得阿耨多罗三藐三菩提。’须菩提！莫作是念！如来不以具足相故，得阿耨多罗三藐三菩提。", "须菩提！汝若作是念：‘发阿耨多罗三藐三菩提心者，说诸法断灭。’莫作是念！", "何以故？发阿耨多罗三藐三菩提心者，于法不说断灭相。”", "不受不贪分第二十八", "“须菩提！若菩萨以满恒河沙等世界七宝布施；若复有人，知一切法无我，得成于忍，此菩萨胜前菩萨所得功德。", "何以故？须菩提！以诸菩萨不受福德故。”", "须菩提白佛言：“世尊！云何菩萨不受福德？”", "“须菩提！菩萨所作福德，不应贪著，是故说不受福德。”", "威仪寂净分第二十九", "“须菩提！若有人言：如来若来若去、若坐若卧，是人不解我所说义。", "何以故？如来者，无所从来，亦无所去，故名如来。”", "一合理相分第三十", "“须菩提！若善男子、善女人，以三千大千世界碎为微尘，于意云何？是微尘众宁为多不？”", "须菩提言：“甚多，世尊！何以故？若是微尘众实有者，佛则不说是微尘众。", "所以者何？佛说微尘众，则非微尘众，是名微尘众。", "世尊！如来所说三千大千世界，则非世界，是名世界。", "何以故？若世界实有者，则是一合相。", "如来说一合相，则非一合相，是名一合相。”", "须菩提言：“世尊！一合相者，则是不可说，但凡夫之人贪著其事。”", "知见不生分第三十一", "“须菩提！若人言：佛说我见、人见、众生见、寿者见。须菩提！于意云何？是人解佛所说义不？”", "“不也，世尊！是人不解如来所说义。", "何以故？世尊说我见、人见、众生见、寿者见，即非我见、人见、众生见、寿者见，是名我见、人见、众生见、寿者见。”", "“须菩提！发阿耨多罗三藐三菩提心者，于一切法，应如是知，如是见，如是信解，不生法相。", "须菩提！所言法相者，如来说即非法相，是名法相。”", "应化非真分第三十二", "“须菩提！若有人以满无量阿僧祇世界七宝，持用布施；若有善男子、善女人发菩提心者，持于此经，乃至四句偈等，受持读诵，为人演说，其福胜彼。", "云何为人演说？不取于相，如如不动。", "何以故？一切有为法，如梦幻泡影，如露亦如电，应作如是观。”", "佛说是经已，长老须菩提，及诸比丘、比丘尼、优婆塞、优婆夷，一切世间天、人、阿修罗，闻佛所说，皆大欢喜，信受奉行。"].join("\n") }
+];
+
+var PRACTICE_META = {
+  prostration: { name:"大礼拜", unit:"次", hint:"108 次为一组，满一组可休息 15 分钟，也可直接继续" },
+  mantra: { name:"持咒", unit:"次", hint:"名称自己填，手动点击计数" },
+  recite: { name:"诵经", unit:"遍", hint:"默认《心经》，可换《金刚经》或经文库里的其他文本" },
+  meditation: { name:"打坐", unit:"分钟", hint:"设定时长，可自定义分钟数，到点可声音唤醒" }
+};
+var PRACTICE_ORDER = ["prostration","mantra","recite","meditation"];
+var PRACTICE_ICONS = { prostration:"person", mantra:"waves", recite:"book", meditation:"timer" };
+
+var PROSTRATION_GUIDE = {
+  title:"大礼拜教学",
+  intro:"大礼拜（磕长头）是全身伏地的礼拜：一拜由合掌、触顶额喉心、跪下前滑、五体投地、起身五步连成。下面是给新手的动作分解，先看一遍再开始计数。",
+  prepare:[
+    "地面铺一块平滑的拜垫或长板，长度约与身高加双臂相当；没有拜垫时在光滑地板上也可以。",
+    "戴护掌手套或在掌下垫小棉垫，膝下垫软垫，穿宽松衣物，先少量试做。",
+    "面向造像端身正立，双足并拢，先把呼吸放平稳。"
+  ],
+  steps:[
+    { title:"合掌当胸", body:"双手合十于胸前，十指并拢，拇指内收如托一颗宝珠，掌心留一点空。合掌的右手表方便、左手表智慧，合在一起是方便与智慧合一。" },
+    { title:"依次触顶、额、喉、心", body:"合掌先上举触头顶，再依次轻触额头、喉咙、心口。这三处对应身、语、意：触额时想着收摄身行，触喉时收摄言语，触心时收摄心念。" },
+    { title:"放手跪地", body:"双手放下，指尖并拢、平贴地面（不散开、不握拳），手先落地，随后双膝跪下。顺序记住：手、膝、手。" },
+    { title:"双手前滑，全身伏地", body:"双手同时向前滑出（有拜垫时顺势滑到底），两腿同时伸直，全身平伏在地上，双臂向前伸展。" },
+    { title:"五体投地", body:"两掌、两膝、额头五处都贴实地面——这就是「五体投地」。额头要触地，不要悬着头。" },
+    { title:"收手起身", body:"伏地后不要久停：双手向回收两步撑地，收腿起身，回到端正站立。起身时双手不要向身后甩。一拜完成，再从合掌开始下一拜。" }
+  ],
+  tips:[
+    "初学先慢后快：动作连贯但不要抢速度，太快容易气喘头晕；量力而行，逐渐增加数量。",
+    "呼吸自然，下拜时呼气、起身时吸气，不要憋气。",
+    "计数以 108 次为一组，满一组可以休息 15 分钟再继续。",
+    "手掌磨痛、膝盖不适时立刻停下，垫厚护具或改日再练，不要硬撑。"
+  ],
+  sources:[
+    { label:"图丹却准法师《大礼拜的教学视频》（含动作示范视频与讲解）", url:"https://thubtenchodron.org/zh-CN/2006/11/bowing-to-buddhas/" },
+    { label:"示范视频：古严寺观音禅修 · 阿闍梨示范大礼拜动作（YouTube）", url:"https://www.youtube.com/watch?v=UPuXGCxVGlM" },
+    { label:"图文原文：显密文库《礼拜作观五体投地磕长头法》（《礼佛》）", url:"https://www.xianmi.co/p03/d/565/2425/" }
+  ]
+};
+var GUIDE_STEPS = [
+  "点龛位，选择一尊造像，或安座你自己的图片",
+  "给供水添水",
+  "点一盏灯",
+  "在香炉里上香",
+  "坐到蒲团上，完成第一次大礼拜",
+  "打坐片刻",
+  "功课结束时，做一次回向"
+];
+
+/* ================= local state (this device's browser only) ================= */
+var LS_KEY = "suishen-fotang-share-v1";
+function defaultSettings(){
+  return {
+    theme: null, skinHan: "classic", skinTibetan: "classic",
+    deityHan: "han-amitabha", deityTibetan: "tib-mahakala",
+    offerings: ["flower","lamp","incense"], offeringSince: {},
+    customHan: null, customTibetan: null,
+    dedicationTemplate: "",
+    baselineProstration: 0, baselineMantra: 0, baselineRecite: 0, baselineMeditationMinutes: 0,
+    guideDone: false, scripturesSeeded: false
+  };
+}
+var DB = null;
+function loadDB(){
+  var raw = null;
+  try { raw = localStorage.getItem(LS_KEY); } catch (e) { raw = null; }
+  if (raw) {
+    try {
+      var parsed = JSON.parse(raw);
+      if (parsed && parsed.settings) {
+        var s = defaultSettings();
+        for (var k in parsed.settings) s[k] = parsed.settings[k];
+        DB = { settings: s, scriptures: parsed.scriptures || [], sessions: parsed.sessions || [], nextId: parsed.nextId || 1 };
+        return;
+      }
+    } catch (e) { /* fall through to fresh state */ }
+  }
+  DB = { settings: defaultSettings(), scriptures: [], sessions: [], nextId: 1 };
+}
+function saveDB(){
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify(DB));
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+function seedScriptures(){
+  if (DB.settings.scripturesSeeded) return;
+  ensureDefaultScriptures();
+  DB.settings.scripturesSeeded = true;
+  saveDB();
+}
+function ensureDefaultScriptures(){
+  var names = {};
+  DB.scriptures.forEach(function(s){ names[s.name] = true; });
+  DEFAULT_SCRIPTURES.forEach(function(d){
+    if (!names[d.name]) {
+      DB.scriptures.unshift({ id: DB.nextId++, name: d.name, body: d.body, createdAt: new Date().toISOString() });
+    }
+  });
+}
+function totals(){
+  var s = DB.settings;
+  var t = { prostration: s.baselineProstration, mantra: s.baselineMantra, recite: s.baselineRecite, meditationMinutes: s.baselineMeditationMinutes, sessionCount: DB.sessions.length };
+  DB.sessions.forEach(function(x){
+    if (x.type === "prostration") t.prostration += x.count;
+    else if (x.type === "mantra") t.mantra += x.count;
+    else if (x.type === "recite") t.recite += x.count;
+    else if (x.type === "meditation") t.meditationMinutes += Math.round(x.durationSec / 60);
+  });
+  return t;
+}
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
+  });
+}
+function fmt(sec){
+  var m = Math.floor(sec / 60), s = sec % 60;
+  return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+}
+
+/* ================= app shell / view state ================= */
+var view = "shrine";            // shrine | practice | me
+var practiceType = null;        // null = picker
+var ui = {
+  pickerOpen: false, offerOpen: false,
+  guideChecked: GUIDE_STEPS.map(function(){ return false; }),
+  deityError: "", deityNotice: "", uploadName: "",
+  shrineError: "",
+  meError: "",
+  baselineOpen: false,
+  scrEditingId: null, scrName: "", scrBody: "", scrError: "",
+  dedText: null, dedSaved: false,
+  exportText: "",
+  clearConfirm: false
+};
+var shrineTimer = null;
+
+function render(){
+  stopShrineTimer();
+  stopPracticeLoops();
+  var app = document.getElementById("app");
+  if (!DB.settings.theme) {
+    app.innerHTML = '<main>' + firstRunHTML() + '</main>';
+    return;
+  }
+  var body = "";
+  if (view === "shrine") body = shrineHTML();
+  else if (view === "practice") body = practiceType ? practiceHTML() : pickerHTML();
+  else body = meHTML();
+  app.innerHTML = '<main>' + body + '</main>' + navHTML();
+  if (view === "shrine" && !practiceType) startShrineTimer();
+  if (view === "practice" && practiceType) afterPracticeRender();
+  window.scrollTo(0, 0);
+}
+function navHTML(){
+  function btn(v, icon, label){
+    return '<button type="button" class="navbtn' + (view === v ? " active" : "") + '" onclick="goTab(\'' + v + '\')" aria-current="' + (view === v ? "page" : "false") + '">' + ic(ICONS[icon], 21) + label + '</button>';
+  }
+  return '<nav class="mainnav" aria-label="主导航"><div class="grid">' +
+    btn("shrine", "home", "佛堂") + btn("practice", "book", "功课") + btn("me", "user", "我的") +
+    '</div></nav>';
+}
+function goTab(v){
+  view = v;
+  if (v !== "practice") practiceType = null;
+  render();
+}
+function startShrineTimer(){
+  shrineTimer = setInterval(function(){
+    if (view === "shrine" && DB.settings.theme && !ui.pickerOpen && !ui.offerOpen) render();
+  }, 30000);
+}
+function stopShrineTimer(){ if (shrineTimer) { clearInterval(shrineTimer); shrineTimer = null; } }
+
+/* ================= first run ================= */
+function altarLayerHTML(pieces, offerings, offeringSince, now){
+  var out = '<span style="pointer-events:none;position:absolute;inset:0;display:block" aria-hidden="true">';
+  pieces.forEach(function(p){
+    if (offerings.indexOf(p.key) < 0) return;
+    var def = offeringDef(p.key);
+    var st = def ? offeringState(def, offeringSince[p.key], now) : "empty";
+    out += '<span style="position:absolute;display:block;left:' + p.left + ';top:' + p.top + ';width:' + p.width + ';height:' + p.height + '">' +
+      '<img src="' + (st === "empty" && p.imgUnlit ? p.imgUnlit : p.img) + '" alt="" style="display:block;height:100%;width:100%">' +
+      (p.glow && st !== "empty"
+        ? '<span class="flame-on" style="position:absolute;inset:0;background:radial-gradient(ellipse 62% 46% at ' + p.glow.x + ' ' + p.glow.y + ', rgba(255,178,84,0.55), rgba(255,140,50,0.16) 55%, transparent 75%);mix-blend-mode:screen"></span>'
+        : "") +
+      '</span>';
+  });
+  return out + '</span>';
+}
+function themeCardHTML(theme, title, desc){
+  var skin = SKINS[theme][0];
+  var deity = DEITIES[theme][0];
+  var n = skin.niche;
+  var now = Date.now();
+  var since = { flower: now, lamp: now, incense: now };
+  return '<button type="button" class="themecard" onclick="chooseTheme(\'' + theme + '\')" aria-label="进入' + title + '">' +
+    '<span class="scene" style="display:block;position:relative">' +
+      '<img class="room" src="' + skin.hall + '" alt="' + title + '黏土微缩效果图">' +
+      '<span style="pointer-events:none;position:absolute;display:block;overflow:hidden;left:' + n.left + ';top:' + n.top + ';width:' + n.width + ';height:' + n.height + '">' +
+        '<img src="' + deity.nicheImg + '" alt="" style="height:100%;width:100%;object-fit:cover">' +
+        '<span style="position:absolute;inset:0;box-shadow:inset 0 0 10px rgba(30,12,2,0.45)"></span>' +
+      '</span>' +
+      altarLayerHTML(skin.altar, ["flower","lamp","incense"], since, now) +
+      '<span class="tagchip">黏土微缩 · 效果图</span>' +
+    '</span>' +
+    '<span style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px 4px">' +
+      '<span class="serif" style="font-size:20px;font-weight:600">' + title + '</span>' +
+      '<span style="color:var(--accent)">' + ic(ICONS.chevR, 20) + '</span>' +
+    '</span>' +
+    '<span style="display:block;padding:0 16px 16px;font-size:14px;line-height:1.7;color:var(--dim)">' + desc + '</span>' +
+  '</button>';
+}
+function firstRunHTML(){
+  return '<div class="wrap" style="display:flex;min-height:100dvh;flex-direction:column;padding-top:32px;padding-bottom:40px">' +
+    '<h1 class="serif" style="text-align:center;font-size:30px;font-weight:900;letter-spacing:.05em">随身佛堂</h1>' +
+    '<p style="margin-top:12px;text-align:center;font-size:14px;line-height:1.7;color:var(--dim)">一方属于自己的空间，一尊自己的造像，一份看得见的功课记录。<br>先选一间佛堂，选好后每次打开直接进来，随时可在「我的」里切换。</p>' +
+    '<div style="margin-top:28px;display:flex;flex-direction:column;gap:20px">' +
+      themeCardHTML("han", "汉传佛堂", "月白墙、朱红柱、竹帘木格窗。香炉居中，花灯对称，留白安静。默认造像：阿弥陀佛。") +
+      themeCardHTML("tibetan", "藏传佛堂", "暗红经堂、唐卡挂龛、七水供横排，门洞外是雪山与经幡。默认造像：大黑天。") +
+    '</div>' +
+    (ui.shrineError ? '<p class="err" style="margin-top:16px;text-align:center">' + esc(ui.shrineError) + '</p>' : "") +
+    '<p class="small dim" style="margin-top:32px;text-align:center;line-height:1.7">隐私说明：全部记录只保存在这台设备自己的浏览器里，无账号、不上传、不联网同步，不采集位置与通讯录。换设备或清除浏览器数据后记录会消失，需要长期保存时可在「我的」里导出。</p>' +
+  '</div>';
+}
+function chooseTheme(theme){
+  DB.settings.theme = theme;
+  if (!saveDB()) { ui.shrineError = "本机存储空间不足，没能保存，请清理浏览器后重试"; render(); return; }
+  ui.shrineError = "";
+  view = "shrine";
+  render();
+}
+
+/* ================= shrine ================= */
+function currentSkin(){
+  var s = DB.settings;
+  return findSkin(s.theme, s.theme === "han" ? s.skinHan : s.skinTibetan);
+}
+function currentDeityInfo(){
+  var s = DB.settings, theme = s.theme;
+  var deityId = theme === "han" ? s.deityHan : s.deityTibetan;
+  var custom = theme === "han" ? s.customHan : s.customTibetan;
+  var isCustom = deityId === "custom" && !!custom;
+  return { deityId: deityId, custom: custom, isCustom: isCustom, deity: findDeity(theme, deityId) };
+}
+function shrineHTML(){
+  var s = DB.settings, theme = s.theme;
+  var now = Date.now();
+  var date = new Date(now);
+  var sc = shichenFor(date.getHours());
+  var skin = currentSkin();
+  var info = currentDeityInfo();
+  var niche = skin.niche;
+  var hh = ("0" + date.getHours()).slice(-2), mm = ("0" + date.getMinutes()).slice(-2);
+  var placed = OFFERINGS.filter(function(o){ return o.themes.indexOf(theme) >= 0 && s.offerings.indexOf(o.key) >= 0; });
+
+  var h = '<div class="wrap" style="padding-top:16px;padding-bottom:24px">';
+  h += '<div style="display:flex;align-items:flex-end;justify-content:space-between;padding:0 4px">' +
+    '<div><span class="serif" style="font-size:24px;font-weight:600">' + sc.name + '</span>' +
+    '<span class="dim" style="margin-left:8px;font-size:14px">' + hh + ':' + mm + '</span>' +
+    '<p class="small dim" style="margin-top:2px">' + sc.note + '</p></div>' +
+    '<span class="pill">' + (theme === "han" ? "汉传佛堂" : "藏传佛堂") + ' · ' + skin.name + '</span></div>';
+
+  h += '<div class="roombox">' +
+    '<img class="room" src="' + skin.hall + '" alt="' + (theme === "han" ? "汉传黏土佛堂" : "藏传黏土佛堂") + ' · ' + skin.name + '">' +
+    altarLayerHTML(skin.altar, s.offerings, s.offeringSince, now) +
+    '<div class="tint" style="background:' + sc.tint + '"></div>' +
+    '<button type="button" class="nichebtn" style="left:' + niche.left + ';top:' + niche.top + ';width:' + niche.width + ';height:' + niche.height + '" onclick="openDeityPicker()" aria-label="更换造像，当前为' + esc(info.isCustom ? (info.custom.name || "自选造像") : info.deity.name) + '">' +
+      '<span class="inner">' +
+        (info.isCustom ? '<img class="backdrop" src="' + CUSTOM_BACKDROP[theme] + '" alt="" aria-hidden="true">' : "") +
+        '<img class="' + (info.isCustom ? "contain" : "fill") + '" src="' + (info.isCustom ? info.custom.url : info.deity.nicheImg) + '" alt="' + esc(info.isCustom ? (info.custom.name || "自选造像") : info.deity.name + "造像") + '">' +
+        '<span class="tint" style="background:' + sc.tint + '"></span>' +
+        '<span class="inshadow"></span>' +
+      '</span>' +
+      '<span class="nichelabel">' + esc(info.isCustom ? (info.custom.name || "自选造像") : info.deity.name) + ' · 换造像</span>' +
+    '</button></div>';
+  h += '<p style="margin-top:8px;padding:0 4px;font-size:11px;line-height:1.6" class="dim">' +
+    (info.isCustom
+      ? "自选造像由你本人安座，完整显示、不裁切、不调色；四周衬底是带古纹的装裱布面。"
+      : "造像为风格化演示插画，待宗派审核。点龛位可更换造像或安座自己的图片。") + '</p>';
+
+  h += '<div style="margin-top:16px;display:flex;align-items:center;justify-content:space-between;padding:0 4px">' +
+    '<h2 class="serif" style="font-size:18px;font-weight:600">供养</h2>' +
+    '<button type="button" onclick="openOfferSheet()" style="border:1px solid var(--border);border-radius:999px;padding:6px 12px;font-size:14px;color:var(--accent)">自定义供品</button></div>';
+  if (theme === "tibetan" && placed.some(function(o){ return o.key === "water"; }))
+    h += '<p class="small dim" style="padding:4px 4px 0">七水供横排陈设，点「添水」一次添满七碗。</p>';
+  h += '<div class="offgrid">';
+  if (placed.length === 0) {
+    h += '<p style="grid-column:1/-1;border:1px dashed var(--border);border-radius:var(--radius);padding:20px 16px;text-align:center;font-size:14px" class="dim">供桌还空着。点「自定义供品」，把花、灯、香炉摆回来。</p>';
+  }
+  placed.forEach(function(def){
+    var st = offeringState(def, s.offeringSince[def.key], now);
+    var label = st === "fresh" ? def.freshLabel : st === "stale" ? def.staleLabel : def.emptyLabel;
+    var iconCls = (def.key === "lamp" && st !== "empty") ? ' class="flame-on"' : (def.key === "incense" && st !== "empty") ? ' class="smoke-on"' : "";
+    h += '<div class="offcard"><div class="row"><span style="color:var(--accent)"><span' + iconCls + ' style="display:inline-flex">' + ic(ICONS[OFFERING_ICON[def.key] || "sparkles"], 20) + '</span></span>' +
+      '<span class="serif" style="font-size:16px;font-weight:600">' + def.name + '</span>' +
+      '<span class="st' + (st === "fresh" ? " fresh" : "") + '">' + label + '</span></div>' +
+      '<button type="button" onclick="refreshOffering(\'' + def.key + '\')">' + def.action + '</button></div>';
+  });
+  h += '</div>';
+
+  h += '<button type="button" onclick="goTab(\'practice\')" style="margin-top:20px;display:flex;width:100%;align-items:center;justify-content:space-between;border-radius:var(--radius);background:var(--accent-deep);padding:16px 20px;text-align:left;box-shadow:0 10px 22px rgba(0,0,0,.35)">' +
+    '<span><span class="serif" style="display:block;font-size:18px;font-weight:600;color:#fff7ea">坐到蒲团上，做功课</span>' +
+    '<span style="font-size:12px;color:rgba(254,243,199,.85)">大礼拜 · 持咒 · 诵经 · 打坐，做完一步回向</span></span>' +
+    '<span style="flex-shrink:0;color:#fde68a">' + ic(ICONS.chevR, 22) + '</span></button>';
+
+  if (!s.guideDone) h += guideCardHTML();
+  h += '</div>';
+  if (ui.pickerOpen) h += deityPickerHTML();
+  if (ui.offerOpen) h += offeringsSheetHTML();
+  return h;
+}
+function refreshOffering(key){
+  DB.settings.offeringSince[key] = Date.now();
+  saveDB();
+  render();
+}
+function guideCardHTML(){
+  var allDone = ui.guideChecked.every(function(v){ return v; });
+  var h = '<section class="guide"><h2 class="serif" style="font-size:18px;font-weight:600">初次入堂 · 七步</h2>' +
+    '<p class="small dim" style="margin-top:4px">按自己的节奏来，做完一步勾一步。</p><div style="margin-top:12px">';
+  GUIDE_STEPS.forEach(function(step, i){
+    h += '<label><input type="checkbox" ' + (ui.guideChecked[i] ? "checked" : "") + ' onchange="guideToggle(' + i + ', this.checked)"><span class="' + (ui.guideChecked[i] ? "done" : "") + '">' + (i + 1) + '. ' + step + '</span></label>';
+  });
+  h += '</div><button type="button" class="btn-soft" style="margin-top:12px;width:100%" ' + (allDone ? "" : "disabled") + ' onclick="guideFinish()">' + (allDone ? "都做完了，收起引导" : "七步都做完后可收起") + '</button></section>';
+  return h;
+}
+function guideToggle(i, v){ ui.guideChecked[i] = v; render(); }
+function guideFinish(){ DB.settings.guideDone = true; saveDB(); render(); }
+
+/* ---- deity picker sheet ---- */
+function openDeityPicker(){ ui.pickerOpen = true; ui.deityError = ""; ui.deityNotice = ""; render(); }
+function closeSheets(){ ui.pickerOpen = false; ui.offerOpen = false; render(); }
+function deityPickerHTML(){
+  var s = DB.settings, theme = s.theme;
+  var info = currentDeityInfo();
+  var custom = info.custom;
+  var h = '<div class="sheetwrap" role="dialog" aria-modal="true" aria-label="更换造像"><div class="sheet">' +
+    '<div class="sheethead"><h2 class="serif" style="font-size:20px;font-weight:600">选择造像</h2>' +
+    '<button type="button" class="iconbtn" onclick="closeSheets()" aria-label="关闭">' + ic(ICONS.x, 22) + '</button></div>' +
+    '<div class="deitygrid">';
+  DEITIES[theme].forEach(function(d){
+    var sel = info.deityId === d.id;
+    h += '<button type="button" class="deityopt' + (sel ? " sel" : "") + '" onclick="pickDeity(\'' + d.id + '\')" aria-label="安座' + d.name + '">' +
+      '<img src="' + d.img + '" alt="' + d.name + '造像">' +
+      '<span class="cap"><span style="display:flex;align-items:center;gap:4px;font-size:14px;font-weight:500">' + d.name + (sel ? '<span style="color:var(--accent)">' + ic(ICONS.check, 14) + '</span>' : "") + '</span>' +
+      '<span class="small dim" style="display:block;font-size:11px">' + d.style + '</span></span></button>';
+  });
+  if (custom) {
+    var selC = info.deityId === "custom";
+    h += '<button type="button" class="deityopt' + (selC ? " sel" : "") + '" onclick="pickDeity(\'custom\')" aria-label="安座自选造像' + esc(custom.name || "") + '">' +
+      '<img src="' + custom.url + '" alt="' + esc(custom.name || "自选造像") + '">' +
+      '<span class="cap"><span style="display:flex;align-items:center;gap:4px;font-size:14px;font-weight:500">' + esc(custom.name || "自选造像") + (selC ? '<span style="color:var(--accent)">' + ic(ICONS.check, 14) + '</span>' : "") + '</span>' +
+      '<span class="small dim" style="display:block;font-size:11px">你安座的图片</span></span></button>';
+  }
+  h += '</div><p style="margin-top:8px;font-size:11px" class="dim">以上为风格化演示插画，待宗派审核。</p>';
+  h += '<div style="margin-top:20px;border-top:1px solid var(--border);padding-top:16px">' +
+    '<h3 class="serif" style="font-size:16px;font-weight:600">安座自己的图片</h3>' +
+    '<p class="small dim" style="margin-top:4px;line-height:1.7">从相册选一张唐卡或造像图，放进同一个龛框：完整显示、不裁切、加装裱内衬，不加滤镜、不调色。图片只保存在这台设备自己的浏览器里。</p>' +
+    '<label style="display:block;margin-top:12px;font-size:14px" for="deity-name">先给这尊造像起个名字</label>' +
+    '<input id="deity-name" class="input" style="margin-top:6px" placeholder="例如：家中旧唐卡" value="' + esc(ui.uploadName) + '" oninput="ui.uploadName=this.value">' +
+    '<button type="button" class="btn-deep" style="margin-top:12px;display:flex;width:100%;align-items:center;justify-content:center;gap:8px" onclick="triggerDeityFile()">' + ic(ICONS.imgplus, 18) + '从相册选择并安座</button>' +
+    (ui.deityNotice ? '<p class="small dim" style="margin-top:8px">' + esc(ui.deityNotice) + '</p>' : "") +
+    (ui.deityError ? '<p class="err" style="margin-top:8px">' + esc(ui.deityError) + '</p>' : "") +
+    '</div></div></div>';
+  return h;
+}
+function pickDeity(id){
+  var s = DB.settings;
+  if (s.theme === "han") s.deityHan = id; else s.deityTibetan = id;
+  saveDB();
+  ui.pickerOpen = false;
+  render();
+}
+function triggerDeityFile(){
+  var name = (document.getElementById("deity-name").value || "").trim();
+  ui.uploadName = name;
+  if (!name) { ui.deityError = "先给这尊造像起个名字，再选图片"; render(); return; }
+  ui.deityError = "";
+  document.getElementById("deity-file").click();
+}
+function onDeityFileChosen(file){
+  var name = ui.uploadName.trim();
+  if (!name || !file) return;
+  var url = URL.createObjectURL(file);
+  var img = new Image();
+  img.onload = function(){
+    var notes = [];
+    if (Math.min(img.naturalWidth, img.naturalHeight) < 800) notes.push("图片偏小，放大看可能发虚");
+    try {
+      var c = document.createElement("canvas"); c.width = 24; c.height = 24;
+      var cx = c.getContext("2d");
+      if (cx) {
+        cx.drawImage(img, 0, 0, 24, 24);
+        var px = cx.getImageData(0, 0, 24, 24).data, sum = 0;
+        for (var i = 0; i < px.length; i += 4) sum += (px[i] + px[i+1] + px[i+2]) / 3;
+        if (sum / (px.length / 4) < 70) notes.push("图片偏暗");
+      }
+    } catch (e) { /* advisory only */ }
+    /* Downscale so the image fits this device's local storage. */
+    var maxSide = 1100;
+    var scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+    var cv = document.createElement("canvas");
+    cv.width = Math.max(1, Math.round(img.naturalWidth * scale));
+    cv.height = Math.max(1, Math.round(img.naturalHeight * scale));
+    var ctx2 = cv.getContext("2d");
+    ctx2.drawImage(img, 0, 0, cv.width, cv.height);
+    URL.revokeObjectURL(url);
+    var dataUrl = cv.toDataURL("image/jpeg", 0.86);
+    var s = DB.settings;
+    var rec = { url: dataUrl, name: name };
+    if (s.theme === "han") { s.customHan = rec; s.deityHan = "custom"; }
+    else { s.customTibetan = rec; s.deityTibetan = "custom"; }
+    if (!saveDB()) {
+      ui.deityError = "这张图太大，本机存储空间不够，没能安座。换一张小一点的图片试试。";
+      if (s.theme === "han") { s.customHan = null; s.deityHan = "han-amitabha"; } else { s.customTibetan = null; s.deityTibetan = "tib-mahakala"; }
+      render();
+      return;
+    }
+    ui.deityNotice = notes.length ? "提示：" + notes.join("；") + "。只提示，不拦你安座。" : "";
+    ui.pickerOpen = false;
+    render();
+  };
+  img.onerror = function(){ URL.revokeObjectURL(url); ui.deityError = "这张图片没能打开，换一张试试"; render(); };
+  img.src = url;
+}
+
+/* ---- offerings sheet ---- */
+function openOfferSheet(){ ui.offerOpen = true; render(); }
+function offeringsSheetHTML(){
+  var s = DB.settings, theme = s.theme;
+  var available = OFFERINGS.filter(function(o){ return o.themes.indexOf(theme) >= 0; });
+  var h = '<div class="sheetwrap" role="dialog" aria-modal="true" aria-label="自定义供品"><div class="sheet">' +
+    '<div class="sheethead"><h2 class="serif" style="font-size:20px;font-weight:600">自定义供品</h2>' +
+    '<button type="button" class="iconbtn" onclick="closeSheets()" aria-label="关闭">' + ic(ICONS.x, 22) + '</button></div>' +
+    '<p class="small dim" style="margin-top:4px;line-height:1.7">按模板摆放在供桌上，可增减，不可拖动位置；增减保存后，上方佛堂画面里的供桌会跟着增减。' +
+    (theme === "tibetan" ? "藏传供桌：七水供横排、朵玛曼扎在前、酥油灯在两端。" : "汉传供桌：香炉居中，花、灯、果对称。") + '</p>' +
+    '<div style="margin-top:8px">';
+  available.forEach(function(def, idx){
+    var on = s.offerings.indexOf(def.key) >= 0;
+    var note = def.key === "water" && theme === "tibetan" ? "七碗横排"
+      : def.key === "lamp" && theme === "tibetan" ? "酥油灯 · 两端"
+      : def.key === "incense" && theme === "han" ? "居中" : "";
+    h += '<div class="switchrow" style="' + (idx > 0 ? "border-top:1px solid var(--border)" : "") + '">' +
+      '<span style="color:var(--accent);display:inline-flex">' + ic(ICONS[OFFERING_ICON[def.key] || "sparkles"], 20) + '</span>' +
+      '<span>' + def.name + '</span>' +
+      (note ? '<span class="small dim">' + note + '</span>' : "") +
+      '<button type="button" role="switch" aria-checked="' + on + '" aria-label="' + def.name + (on ? "已摆放" : "未摆放") + '" class="switch' + (on ? " on" : "") + '" onclick="toggleOffering(\'' + def.key + '\')"><span class="knob"></span></button></div>';
+  });
+  h += '</div>';
+  if (theme === "han") h += '<p class="small dim" style="margin-top:12px">朵玛与曼扎是藏传供桌的陈设，汉传佛堂不摆放。</p>';
+  h += '<button type="button" class="btn-soft" style="margin-top:16px;width:100%" onclick="closeSheets()">完成</button></div></div>';
+  return h;
+}
+function toggleOffering(key){
+  var s = DB.settings;
+  var on = s.offerings.indexOf(key) >= 0;
+  if (on) {
+    s.offerings = s.offerings.filter(function(k){ return k !== key; });
+    delete s.offeringSince[key];
+  } else {
+    s.offerings.push(key);
+    if (!s.offeringSince[key]) s.offeringSince[key] = Date.now();
+  }
+  saveDB();
+  render();
+}
+
+/* ================= practice picker ================= */
+function pickerHTML(){
+  var t = totals();
+  var totalsText = {
+    prostration: "累计 " + t.prostration + " 次",
+    mantra: "累计 " + t.mantra + " 次",
+    recite: "累计 " + t.recite + " 遍",
+    meditation: "累计 " + t.meditationMinutes + " 分钟"
+  };
+  var h = '<div class="wrap" style="padding-top:20px;padding-bottom:24px">' +
+    '<h1 class="pagetitle">今日功课</h1>' +
+    '<p style="margin-top:4px;font-size:14px" class="dim">选一类开始。上方是造像；持咒、诵经时下方对照经文滚动，大礼拜只看造像计数（带新手教学），打坐可自定义时长、到时声音唤醒。</p>' +
+    '<div style="margin-top:16px;display:flex;flex-direction:column;gap:12px">';
+  PRACTICE_ORDER.forEach(function(ty){
+    h += '<button type="button" class="pickcard" onclick="openPractice(\'' + ty + '\')">' +
+      '<span class="pickicon">' + ic(ICONS[PRACTICE_ICONS[ty]], 22) + '</span>' +
+      '<span><span class="serif" style="display:block;font-size:18px;font-weight:600">' + PRACTICE_META[ty].name + '</span>' +
+      '<span class="small dim" style="display:block">' + PRACTICE_META[ty].hint + ' · ' + totalsText[ty] + '</span></span></button>';
+  });
+  h += '</div></div>';
+  return h;
+}
+
+/* ================= practice session ================= */
+var P = null;         // session state
+var pTimer = null, pRaf = 0, pLastTs = 0, audioCtx = null;
+var SPEED_PX = { slow: 14, mid: 32, fast: 64 };
+var LINE_H = 46;
+
+function openPractice(type){
+  var s = DB.settings;
+  var xinjing = null;
+  DB.scriptures.forEach(function(x){ if (x.name === "心经") xinjing = x; });
+  P = {
+    type: type, phase: "setup",
+    deityId: s.theme === "han" ? s.deityHan : s.deityTibetan,
+    label: "",
+    scriptureId: xinjing ? xinjing.id : (DB.scriptures[0] ? DB.scriptures[0].id : null),
+    count: 0, elapsed: 0, paused: false,
+    targetMin: 20, customMin: "", wakeOn: true,
+    showGuide: false, reached: false,
+    speed: "slow", scrolling: false, activeLine: 0,
+    dedChoice: "all", dedName: "",
+    frozenTotal: null, confirmExit: false, error: ""
+  };
+  practiceType = type;
+  view = "practice";
+  render();
+}
+function stopPracticeLoops(){
+  if (pTimer) { clearInterval(pTimer); pTimer = null; }
+  if (pRaf) { cancelAnimationFrame(pRaf); pRaf = 0; }
+}
+function practiceScripture(){
+  if (!P) return null;
+  for (var i = 0; i < DB.scriptures.length; i++) if (DB.scriptures[i].id === P.scriptureId) return DB.scriptures[i];
+  return null;
+}
+function practiceLines(){
+  if (!P) return [];
+  var uses = P.type === "mantra" || P.type === "recite";
+  var sc = practiceScripture();
+  if (!sc || !uses) return [];
+  return sc.body.split(/\n+/).map(function(l){ return l.trim(); }).filter(Boolean);
+}
+function practiceNewTotal(){
+  var t = totals();
+  if (P.frozenTotal != null) return P.frozenTotal;
+  if (P.type === "prostration") return t.prostration + P.count;
+  if (P.type === "mantra") return t.mantra + P.count;
+  if (P.type === "recite") return t.recite + P.count;
+  return t.meditationMinutes + Math.round(P.elapsed / 60);
+}
+function practiceHTML(){
+  var s = DB.settings, theme = s.theme;
+  var meta = PRACTICE_META[P.type];
+  var custom = theme === "han" ? s.customHan : s.customTibetan;
+  var isCustom = P.deityId === "custom" && !!custom;
+  var deity = findDeity(theme, P.deityId);
+  var uses = P.type === "mantra" || P.type === "recite";
+  var lines = practiceLines();
+  var scripture = practiceScripture();
+
+  var h = '<div class="wrap practicebox" style="padding-top:12px;padding-bottom:16px">';
+  /* tabs + exit */
+  h += '<div class="typetabs">';
+  PRACTICE_ORDER.forEach(function(ty){
+    h += '<button type="button" class="typetab' + (P.type === ty ? " sel" : "") + '" aria-pressed="' + (P.type === ty) + '" onclick="switchPracticeType(\'' + ty + '\')">' + PRACTICE_META[ty].name + '</button>';
+  });
+  h += '<button type="button" aria-label="退出功课" onclick="exitPractice()" style="margin-left:4px;border:1px solid var(--border);border-radius:50%;padding:8px;color:var(--dim);display:inline-flex">' + ic(ICONS.x, 18) + '</button></div>';
+  if (P.confirmExit)
+    h += '<p style="margin-top:8px;border-radius:10px;background:var(--surface2);padding:8px 12px;font-size:12px">本次还没结算。再点一次右上角 × 就退出，这次不记入记录。</p>';
+
+  /* deity stage */
+  h += '<div class="deitystage">' +
+    (isCustom ? '<img class="bd" src="' + CUSTOM_BACKDROP[theme] + '" alt="" aria-hidden="true">' : "") +
+    '<img class="main' + (isCustom ? " rel" : "") + '" src="' + (isCustom ? custom.url : deity.img) + '" alt="' + esc(isCustom ? (custom.name || "自选造像") : deity.name + "造像") + '">' +
+    '<div class="deitychips">';
+  DEITIES[theme].forEach(function(d){
+    h += '<button type="button" class="chip' + (P.deityId === d.id ? " sel" : "") + '" aria-pressed="' + (P.deityId === d.id) + '" onclick="practiceSetDeity(\'' + d.id + '\')">' + d.name + '</button>';
+  });
+  if (custom)
+    h += '<button type="button" class="chip' + (P.deityId === "custom" ? " sel" : "") + '" aria-pressed="' + (P.deityId === "custom") + '" onclick="practiceSetDeity(\'custom\')">' + esc(custom.name || "自选造像") + '</button>';
+  h += '</div></div>';
+
+  if (P.phase === "done") {
+    h += '<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 16px;text-align:center">' +
+      '<span style="color:var(--accent)">' + ic(ICONS.check, 40) + '</span>' +
+      '<h2 class="serif" style="margin-top:12px;font-size:24px;font-weight:600">本次' + meta.name + '已记录</h2>' +
+      '<p style="margin-top:12px;font-size:16px;line-height:2" class="dim">本次：' +
+        (P.type === "meditation" ? Math.floor(P.elapsed / 60) + " 分 " + (P.elapsed % 60) + " 秒" : P.count + " " + meta.unit) +
+        '<br>累计：' + (P.type === "meditation" ? practiceNewTotal() + " 分钟" : practiceNewTotal() + " " + meta.unit) + '</p>' +
+      '<button type="button" class="btn-deep" style="margin-top:24px;width:100%" onclick="exitPracticeDone()">回到佛堂</button></div>';
+  } else if (P.phase === "dedication") {
+    h += '<div style="flex:1;overflow-y:auto;padding:16px 4px 0"><h2 class="serif" style="font-size:20px;font-weight:600">回向</h2>' +
+      '<p style="margin-top:4px;font-size:14px" class="dim">本次' + meta.name +
+        (P.type === "meditation" ? " " + Math.floor(P.elapsed / 60) + " 分钟" : " " + P.count + " " + meta.unit) + '，回向给谁？</p>' +
+      '<div style="margin-top:16px;display:flex;flex-direction:column;gap:8px">';
+    [["all","众生"],["named","指定对象"],["none","不指定"]].forEach(function(pair){
+      h += '<label class="radiolabel"><input type="radio" name="dedication" ' + (P.dedChoice === pair[0] ? "checked" : "") + ' onchange="practiceDedChoice(\'' + pair[0] + '\')">' + pair[1] + '</label>';
+    });
+    h += '</div>';
+    if (P.dedChoice === "named")
+      h += '<input class="input" style="margin-top:12px" placeholder="写下对象，例如：母亲" aria-label="回向对象" value="' + esc(P.dedName) + '" oninput="P.dedName=this.value;validateDed()">';
+    if (s.dedicationTemplate)
+      h += '<div style="margin-top:16px;border-radius:10px;background:var(--surface);padding:12px"><p class="small dim">我保存的回向文</p><p class="serif" style="margin-top:4px;white-space:pre-wrap;font-size:14px;line-height:1.7">' + esc(s.dedicationTemplate) + '</p></div>';
+    if (P.error) h += '<p class="err" style="margin-top:12px">' + esc(P.error) + '</p>';
+    h += '<button type="button" id="ded-save" class="btn-deep" style="margin-top:20px;width:100%" ' + ((P.dedChoice === "named" && !P.dedName.trim()) ? "disabled" : "") + ' onclick="practiceSave()">完成回向，结算本次</button>' +
+      '<button type="button" class="btn-ghost" style="margin-top:8px;width:100%" onclick="practiceBackToActive()">返回继续</button></div>';
+  } else {
+    /* setup fields */
+    if (P.phase === "setup") {
+      h += '<div style="flex-shrink:0;padding:12px 4px 0">';
+      if (P.type === "mantra")
+        h += '<input class="input" style="background:var(--surface)" placeholder="本尊或咒名（自己填，例如：某某心咒）" aria-label="本尊或咒名" value="' + esc(P.label) + '" oninput="P.label=this.value">';
+      if (P.type === "recite")
+        h += '<p style="font-size:14px" class="dim">已备好《心经》《金刚经》，默认《心经》；在下方换选，开始后可对照滚动。</p>';
+      if (P.type === "meditation") {
+        h += '<div><div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><span style="color:var(--accent);display:inline-flex">' + ic(ICONS.timer, 18) + '</span>';
+        [10,20,30,45,60].forEach(function(m){
+          var sel = P.targetMin === m && !P.customMin;
+          h += '<button type="button" aria-pressed="' + sel + '" onclick="practicePreset(' + m + ')" style="border-radius:999px;padding:6px 12px;font-size:14px;' + (sel ? "background:var(--accent-deep);color:#fff7ea" : "border:1px solid var(--border);color:var(--dim)") + '">' + m + ' 分钟</button>';
+        });
+        h += '<span style="display:flex;align-items:center;gap:6px"><input type="number" inputmode="numeric" min="1" max="600" placeholder="自定义" aria-label="自定义打坐分钟数" value="' + esc(P.customMin) + '" oninput="practiceCustomMin(this.value)" style="width:96px;border-radius:999px;border:1px solid ' + (P.customMin ? "var(--accent-deep)" : "var(--border)") + ';background:var(--surface);padding:6px 12px;font-size:14px;color:var(--text)"><span style="font-size:14px" class="dim">分钟</span></span></div>';
+        h += '<div style="margin-top:12px;display:flex;align-items:center;gap:12px">' +
+          '<span style="display:flex;align-items:center;gap:6px;font-size:14px"><span style="color:' + (P.wakeOn ? "var(--accent)" : "var(--dim)") + ';display:inline-flex">' + ic(ICONS[P.wakeOn ? "bell" : "bellOff"], 16) + '</span>到时声音唤醒</span>' +
+          '<button type="button" role="switch" aria-checked="' + P.wakeOn + '" aria-label="到时声音唤醒开关" class="switch' + (P.wakeOn ? " on" : "") + '" style="margin-left:0" onclick="practiceToggleWake()"><span class="knob"></span></button>' +
+          '<span class="small dim">' + (P.wakeOn ? "到点轻敲三下磬声叫醒" : "到点只震动、不出声") + '</span></div></div>';
+      }
+      if (P.type === "prostration") {
+        h += '<div><p style="font-size:14px" class="dim">' + meta.hint + '</p>' +
+          '<button type="button" onclick="practiceShowGuide()" style="margin-top:10px;display:flex;align-items:center;gap:8px;border-radius:999px;background:var(--surface2);padding:8px 16px;font-size:14px;font-weight:500"><span style="color:var(--accent);display:inline-flex">' + ic(ICONS.gradcap, 17) + '</span>大礼拜教学 · 新手先看要点</button></div>';
+      }
+      h += '</div>';
+    }
+
+    /* scripture picker */
+    if (uses) {
+      h += '<div style="margin-top:12px;display:flex;flex-shrink:0;align-items:center;gap:8px;padding:0 4px"><span style="flex-shrink:0;color:var(--accent);display:inline-flex">' + ic(ICONS.book, 17) + '</span>';
+      if (DB.scriptures.length > 0) {
+        h += '<select class="input" style="min-width:0;flex:1;padding:8px" aria-label="选择要对照的文本" onchange="practiceSetScripture(this.value)"><option value="">不对照文本</option>';
+        DB.scriptures.forEach(function(x){
+          h += '<option value="' + x.id + '"' + (P.scriptureId === x.id ? " selected" : "") + '>' + esc(x.name) + '</option>';
+        });
+        h += '</select>';
+      } else {
+        h += '<span style="font-size:14px" class="dim">经文库还是空的</span>';
+      }
+      h += '</div>';
+    }
+
+    /* main area */
+    if (P.type === "prostration") {
+      h += '<div style="margin-top:12px;min-height:0;flex:1;display:flex;flex-direction:column;overflow-y:auto;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);padding:16px 20px">' +
+        '<h2 class="serif" style="font-size:16px;font-weight:600">一拜五步</h2><ol style="margin-top:8px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.7;list-style:none">';
+      PROSTRATION_GUIDE.steps.forEach(function(st, i){
+        h += '<li><span style="color:var(--accent)">' + (i + 1) + '.</span> ' + st.title + '</li>';
+      });
+      h += '</ol><p style="margin-top:12px;font-size:14px;line-height:1.7" class="dim">初学先慢后快，呼吸自然，量力而行。完整图文分解和示范视频在教学里。</p>' +
+        '<button type="button" onclick="practiceShowGuide()" style="margin-top:auto;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--border);border-radius:10px;padding:10px 16px;font-size:14px;color:var(--accent)"><span style="display:inline-flex">' + ic(ICONS.gradcap, 17) + '</span>打开大礼拜教学</button></div>';
+    } else if (uses) {
+      h += '<div class="lyricbox">';
+      if (lines.length > 0) {
+        h += '<div class="lyricscroll" id="lyric-scroll" onscroll="practiceOnScroll()" aria-label="经文滚动区"><div style="height:38%"></div>';
+        lines.forEach(function(line, i){
+          h += '<p class="lyricline ' + (i === P.activeLine ? "on" : "off") + '" data-line="' + i + '" style="height:' + LINE_H + 'px">' + esc(line) + '</p>';
+        });
+        h += '<div style="height:38%"></div></div>';
+      } else {
+        h += '<div style="display:flex;height:100%;flex-direction:column;align-items:center;justify-content:center;padding:0 24px;text-align:center">' +
+          '<p style="font-size:14px;line-height:1.7" class="dim">经文库是空的。<br>去经文库恢复默认的《心经》《金刚经》，或添加你自己的文本。</p>' +
+          '<button type="button" onclick="goLibrary()" style="margin-top:12px;border:1px solid var(--border);border-radius:999px;padding:8px 16px;font-size:14px;color:var(--accent)">去经文库</button></div>';
+      }
+      h += '</div>';
+    } else {
+      h += '<div style="margin-top:8px;min-height:0;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface)">' +
+        '<span class="serif" id="med-countdown" style="font-size:48px;font-weight:600;font-variant-numeric:tabular-nums">' + fmt(Math.max(0, P.targetMin * 60 - P.elapsed)) + '</span>' +
+        '<span class="dim" id="med-note" style="margin-top:8px;font-size:14px;padding:0 16px;text-align:center">' + medNote() + '</span></div>';
+    }
+
+    /* scroll controls */
+    if (uses && lines.length > 0) {
+      h += '<div style="margin-top:8px;display:flex;flex-shrink:0;align-items:center;gap:8px;padding:0 4px">' +
+        '<button type="button" onclick="practiceToggleScroll()" aria-label="' + (P.scrolling ? "暂停滚动" : "开始滚动") + '" style="display:flex;align-items:center;gap:6px;border-radius:999px;background:var(--surface2);padding:8px 14px;font-size:14px">' + ic(ICONS[P.scrolling ? "pause" : "play"], 16) + (P.scrolling ? "暂停" : "滚动") + '</button>' +
+        '<div class="speedgroup" role="group" aria-label="滚动速度">';
+      [["slow","慢"],["mid","中"],["fast","快"]].forEach(function(pair){
+        h += '<button type="button" aria-pressed="' + (P.speed === pair[0]) + '" class="' + (P.speed === pair[0] ? "sel" : "") + '" onclick="practiceSetSpeed(\'' + pair[0] + '\')">' + pair[1] + '</button>';
+      });
+      h += '</div></div>';
+    }
+
+    /* counter / session controls */
+    h += '<div style="flex-shrink:0;padding:8px 4px 4px">';
+    if (P.type !== "meditation") {
+      h += '<div style="display:flex;align-items:center;justify-content:space-between">' +
+        '<button type="button" onclick="practiceDec()" ' + (P.count === 0 || P.phase !== "active" ? "disabled" : "") + ' aria-label="撤销一次" style="display:flex;align-items:center;gap:4px;border:1px solid var(--border);border-radius:999px;padding:8px 12px;font-size:14px;color:var(--dim)' + (P.count === 0 || P.phase !== "active" ? ";opacity:.4" : "") + '">' + ic(ICONS.undo, 16) + '撤销</button>' +
+        '<div style="text-align:center"><span class="bigcount" id="p-count">' + P.count + '</span><span style="margin-left:4px;font-size:14px" class="dim">' + meta.unit + '</span>' +
+        (P.type === "prostration" && P.count > 0 ? '<p class="small dim">第 ' + (Math.floor(P.count / 108) + (P.count % 108 === 0 ? 0 : 1)) + ' 组 · 本组 ' + (P.count % 108 === 0 ? 108 : P.count % 108) + '/108</p>' : "") +
+        '</div>' +
+        '<button type="button" class="plusbtn" onclick="practiceInc()" ' + (P.phase !== "active" || P.paused ? "disabled" : "") + ' aria-label="' + meta.name + '计数加一">' + ic(ICONS.plus, 28) + '</button></div>';
+    }
+    if (P.type === "prostration" && P.count > 0 && P.count % 108 === 0 && P.phase === "active")
+      h += '<p style="margin-top:8px;border-radius:10px;background:var(--surface2);padding:8px 12px;text-align:center;font-size:12px">已满一组（108 次）。可以休息 15 分钟，也可以直接继续。</p>';
+    h += '<div style="margin-top:12px;display:flex;align-items:center;gap:8px">' +
+      '<span style="display:flex;align-items:center;gap:6px;font-size:14px;font-variant-numeric:tabular-nums" class="dim">' + ic(ICONS.timer, 16) + '<span id="p-elapsed">' + fmt(P.elapsed) + '</span></span>';
+    if (P.phase === "setup") {
+      h += '<button type="button" class="btn-deep" style="margin-left:auto;flex:1" onclick="practiceStart()">开始' + meta.name + '</button>';
+    } else {
+      h += '<button type="button" class="btn-ghost" style="margin-left:auto" onclick="practicePauseToggle()">' + (P.paused ? "继续" : "暂停") + '</button>' +
+        '<button type="button" class="btn-deep" style="flex:1" onclick="practiceToDedication()">结束，去回向</button>';
+    }
+    h += '</div></div>';
+  }
+
+  if (P.showGuide) h += guideOverlayHTML();
+  h += '</div>';
+  return h;
+}
+function medNote(){
+  if (P.reached) return P.wakeOn ? "已到设定时长，磬声已响，可以缓缓收功" : "已到设定时长，可以缓缓收功";
+  if (P.phase === "active") return "已坐 " + fmt(P.elapsed) + " · 目标 " + P.targetMin + " 分钟" + (P.wakeOn ? " · 到时声音唤醒" : "");
+  return "目标 " + P.targetMin + " 分钟，开始后倒计时";
+}
+function afterPracticeRender(){
+  if (!P) return;
+  if (P.phase === "active" && !P.paused) startPracticeTimer();
+  if (P.scrolling) startLyricScroll();
+}
+function startPracticeTimer(){
+  stopPracticeLoops();
+  pTimer = setInterval(function(){
+    if (!P || P.phase !== "active" || P.paused) return;
+    P.elapsed += 1;
+    var el = document.getElementById("p-elapsed");
+    if (el) el.textContent = fmt(P.elapsed);
+    if (P.type === "meditation") {
+      var cd = document.getElementById("med-countdown");
+      if (cd) cd.textContent = fmt(Math.max(0, P.targetMin * 60 - P.elapsed));
+      var note = document.getElementById("med-note");
+      if (note) note.textContent = medNote();
+      if (!P.reached && P.elapsed >= P.targetMin * 60) {
+        P.reached = true;
+        try { if (navigator.vibrate) navigator.vibrate(200); } catch (e) {}
+        if (P.wakeOn) playWakeChime();
+        if (note) note.textContent = medNote();
+      }
+    }
+  }, 1000);
+}
+function playWakeChime(){
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!audioCtx) audioCtx = new AC();
+    var ctx = audioCtx;
+    if (ctx.resume) ctx.resume();
+    var now = ctx.currentTime;
+    for (var strike = 0; strike < 3; strike++) {
+      var t0 = now + strike * 1.4;
+      [[528, 0.22], [792, 0.10], [1320, 0.05]].forEach(function(fg){
+        var osc = ctx.createOscillator(), amp = ctx.createGain();
+        osc.type = "sine"; osc.frequency.value = fg[0];
+        amp.gain.setValueAtTime(0, t0);
+        amp.gain.linearRampToValueAtTime(fg[1], t0 + 0.02);
+        amp.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.3);
+        osc.connect(amp); amp.connect(ctx.destination);
+        osc.start(t0); osc.stop(t0 + 1.4);
+      });
+    }
+  } catch (e) { /* best effort */ }
+}
+function startLyricScroll(){
+  var lines = practiceLines();
+  if (!P.scrolling || lines.length === 0) return;
+  pLastTs = performance.now();
+  var step = function(ts){
+    var el = document.getElementById("lyric-scroll");
+    if (!el || !P || !P.scrolling) return;
+    var dt = (ts - pLastTs) / 1000;
+    pLastTs = ts;
+    el.scrollTop += SPEED_PX[P.speed] * dt;
+    if (el.scrollTop >= el.scrollHeight - el.clientHeight - 2) {
+      P.scrolling = false;
+      render();
+      return;
+    }
+    pRaf = requestAnimationFrame(step);
+  };
+  pRaf = requestAnimationFrame(step);
+}
+function practiceOnScroll(){
+  var el = document.getElementById("lyric-scroll");
+  if (!el || !P) return;
+  var lines = practiceLines();
+  if (lines.length === 0) return;
+  var idx = Math.max(0, Math.min(lines.length - 1, Math.round(el.scrollTop / LINE_H)));
+  if (idx !== P.activeLine) {
+    P.activeLine = idx;
+    var nodes = el.querySelectorAll(".lyricline");
+    nodes.forEach(function(n, i){
+      n.className = "lyricline " + (i === idx ? "on" : "off");
+    });
+  }
+}
+function switchPracticeType(t){
+  if (!P) return;
+  P.type = t; P.phase = "setup"; P.count = 0; P.elapsed = 0; P.paused = false;
+  P.reached = false; P.showGuide = false; P.scrolling = false; P.activeLine = 0;
+  P.confirmExit = false; P.frozenTotal = null; P.error = "";
+  practiceType = t;
+  render();
+}
+function practiceSetDeity(id){ P.deityId = id; render(); }
+function practiceSetScripture(v){
+  P.scriptureId = v ? Number(v) : null;
+  P.activeLine = 0; P.scrolling = false;
+  render();
+}
+function practicePreset(m){ P.targetMin = m; P.customMin = ""; render(); }
+function practiceCustomMin(v){
+  P.customMin = v;
+  var n = Number(v);
+  if (isFinite(n) && n >= 1 && n <= 600) P.targetMin = Math.floor(n);
+  /* No re-render here: rebuilding the DOM on every keystroke would drop
+     focus from the input. The countdown reads P.targetMin live. */
+  var cd = document.getElementById("med-countdown");
+  if (cd && P.phase !== "active") cd.textContent = fmt(Math.max(0, P.targetMin * 60 - P.elapsed));
+}
+function practiceToggleWake(){ P.wakeOn = !P.wakeOn; render(); }
+function practiceShowGuide(){ P.showGuide = true; render(); }
+function practiceHideGuide(){ P.showGuide = false; render(); }
+function practiceStart(){
+  P.phase = "active"; P.paused = false;
+  render();
+}
+function practicePauseToggle(){
+  P.paused = !P.paused;
+  render();
+}
+function practiceInc(){
+  if (P.phase !== "active" || P.paused) return;
+  P.count += 1;
+  render();
+}
+function practiceDec(){
+  if (P.phase !== "active") return;
+  P.count = Math.max(0, P.count - 1);
+  render();
+}
+function practiceToggleScroll(){
+  P.scrolling = !P.scrolling;
+  render();
+}
+function practiceSetSpeed(sp){ P.speed = sp; render(); }
+function practiceToDedication(){
+  P.scrolling = false;
+  var t = totals();
+  P.frozenTotal = P.type === "prostration" ? t.prostration + P.count
+    : P.type === "mantra" ? t.mantra + P.count
+    : P.type === "recite" ? t.recite + P.count
+    : t.meditationMinutes + Math.round(P.elapsed / 60);
+  P.phase = "dedication";
+  render();
+}
+function practiceDedChoice(v){ P.dedChoice = v; render(); }
+function validateDed(){
+  var btn = document.getElementById("ded-save");
+  if (btn) btn.disabled = P.dedChoice === "named" && !P.dedName.trim();
+}
+function practiceBackToActive(){ P.phase = "active"; render(); }
+function practiceSave(){
+  var scripture = practiceScripture();
+  var label = P.type === "mantra" ? P.label.trim() : P.type === "recite" ? (scripture ? scripture.name : P.label.trim()) : "";
+  var dedication = P.dedChoice === "all" ? "众生" : P.dedChoice === "named" ? P.dedName.trim() : "不指定";
+  DB.sessions.unshift({
+    id: DB.nextId++, type: P.type, label: label,
+    count: P.type === "meditation" ? 0 : P.count,
+    durationSec: P.elapsed, dedication: dedication,
+    createdAt: new Date().toISOString()
+  });
+  if (!saveDB()) { P.error = "记录没能存进本机，请重试"; render(); return; }
+  P.phase = "done";
+  render();
+}
+function exitPractice(){
+  if (P && P.phase === "active" && (P.count > 0 || P.elapsed > 0) && !P.confirmExit) {
+    P.confirmExit = true;
+    render();
+    return;
+  }
+  practiceType = null; P = null;
+  view = "practice";
+  render();
+}
+function exitPracticeDone(){
+  practiceType = null; P = null;
+  view = "shrine";
+  render();
+}
+function goLibrary(){
+  practiceType = null; P = null;
+  view = "me";
+  render();
+}
+function guideOverlayHTML(){
+  var g = PROSTRATION_GUIDE;
+  var h = '<div class="overlaycenter" role="dialog" aria-modal="true" aria-label="大礼拜教学" onclick="practiceHideGuide()">' +
+    '<div class="guidebox" onclick="event.stopPropagation()">' +
+    '<div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);padding:14px 20px">' +
+      '<h2 class="serif" style="font-size:18px;font-weight:600">' + g.title + '</h2>' +
+      '<button type="button" aria-label="关闭教学" onclick="practiceHideGuide()" style="border:1px solid var(--border);border-radius:50%;padding:8px;color:var(--dim);display:inline-flex">' + ic(ICONS.x, 17) + '</button></div>' +
+    '<div class="body">' +
+      '<p style="font-size:14px;line-height:1.7" class="dim">' + g.intro + '</p>' +
+      '<h3 class="serif" style="margin-top:16px;font-size:16px;font-weight:600">准备</h3>' +
+      '<ul class="disc" style="font-size:14px;line-height:1.7" class="dim">';
+  g.prepare.forEach(function(p){ h += '<li class="dim">' + p + '</li>'; });
+  h += '</ul><h3 class="serif" style="margin-top:16px;font-size:16px;font-weight:600">动作分解</h3><ol style="margin-top:6px;display:flex;flex-direction:column;gap:12px;list-style:none">';
+  g.steps.forEach(function(st, i){
+    h += '<li style="font-size:14px;line-height:1.7"><span style="font-weight:500">' + (i + 1) + '. ' + st.title + '</span><span class="dim" style="display:block">' + st.body + '</span></li>';
+  });
+  h += '</ol><h3 class="serif" style="margin-top:16px;font-size:16px;font-weight:600">新手要点</h3><ul class="disc" style="font-size:14px;line-height:1.7">';
+  g.tips.forEach(function(t){ h += '<li class="dim">' + t + '</li>'; });
+  h += '</ul><h3 class="serif" style="margin-top:16px;font-size:16px;font-weight:600">视频与图文原文</h3><ul style="margin-top:6px;display:flex;flex-direction:column;gap:8px;list-style:none">';
+  g.sources.forEach(function(src){
+    h += '<li><a href="' + src.url + '" target="_blank" rel="noreferrer" style="font-size:14px;line-height:1.7">' + src.label + '</a></li>';
+  });
+  h += '</ul><p class="small dim" style="margin-top:16px;line-height:1.7">以上步骤整理自所列公开教学材料；各传承细节略有不同，以自己师承的教导为准。</p>' +
+    '</div></div></div>';
+  return h;
+}
+
+/* ================= me ================= */
+function meHTML(){
+  var s = DB.settings;
+  var t = totals();
+  var h = '<div class="wrap" style="padding-top:20px;padding-bottom:32px">';
+  /* theme switch */
+  h += '<h2 class="secttl" style="margin-top:0">佛堂风格</h2>' +
+    '<p class="small dim" style="margin-top:4px">切换风格不影响造像选择、供品与功课记录。</p>' +
+    '<div class="themegrid">';
+  [["han","汉传佛堂","月白 · 朱红 · 留白"],["tibetan","藏传佛堂","藏红 · 鎏金 · 浓彩"]].forEach(function(row){
+    var sel = s.theme === row[0];
+    h += '<button type="button" class="themeopt' + (sel ? " sel" : "") + '" aria-pressed="' + sel + '" onclick="meChooseTheme(\'' + row[0] + '\')">' +
+      '<span class="serif" style="display:block;font-size:16px;font-weight:600">' + row[1] + '</span>' +
+      '<span class="small dim">' + (sel ? "当前 · " : "") + row[2] + '</span></button>';
+  });
+  h += '</div>';
+  /* skins */
+  h += '<h2 class="secttl">房间皮肤</h2>' +
+    '<p class="small dim" style="margin-top:4px;line-height:1.7">每种佛堂有三套房间皮肤，只换房间的样子：窗外风景、墙面、桌布和蒲团。供品、造像与功课记录都不变，画面里的供品仍跟着你的供品设置增减。</p>';
+  [["han","汉传皮肤", s.skinHan],["tibetan","藏传皮肤", s.skinTibetan]].forEach(function(row){
+    var skinTheme = row[0], current = row[2];
+    h += '<div style="margin-top:16px"><h3 style="font-size:14px;font-weight:500">' + row[1] + '</h3><div class="skingrid">';
+    SKINS[skinTheme].forEach(function(skin){
+      var sel = current === skin.id;
+      h += '<button type="button" class="skinopt' + (sel ? " sel" : "") + '" aria-pressed="' + sel + '" aria-label="' + row[1] + '：' + skin.name + (sel ? "（当前）" : "") + '" onclick="meSetSkin(\'' + skinTheme + '\',\'' + skin.id + '\')">' +
+        '<img src="' + skin.hall + '" alt="' + skin.name + '房间预览" loading="lazy">' +
+        '<span style="display:block;padding:8px 10px"><span class="serif" style="display:block;font-size:14px;font-weight:600">' + (sel ? "当前 · " : "") + skin.name + '</span>' +
+        '<span class="dim" style="margin-top:2px;display:block;font-size:11px;line-height:1.5">' + skin.desc + '</span></span></button>';
+    });
+    h += '</div></div>';
+  });
+  /* totals */
+  h += '<h2 class="secttl">功课总览</h2><div class="totalgrid">' +
+    totalCard("大礼拜累计", t.prostration + " 次") +
+    totalCard("持咒累计", t.mantra + " 次") +
+    totalCard("诵经累计", t.recite + " 遍") +
+    totalCard("打坐累计", t.meditationMinutes + " 分钟") +
+    '</div>';
+  h += baselineHTML();
+  if (DB.sessions.length > 0) {
+    h += '<ul class="sessionlist">';
+    DB.sessions.slice(0, 10).forEach(function(x){
+      var meta = PRACTICE_META[x.type];
+      var d = new Date(x.createdAt);
+      h += '<li><span>' + meta.name + '</span>' +
+        (x.label ? '<span class="dim">' + esc(x.label) + '</span>' : "") +
+        '<span class="dim" style="margin-left:auto;font-variant-numeric:tabular-nums">' +
+          (x.type === "meditation" ? Math.floor(x.durationSec / 60) + " 分钟" : x.count + " " + meta.unit) +
+          ' · ' + (d.getMonth() + 1) + '月' + d.getDate() + '日</span></li>';
+    });
+    h += '</ul>';
+  }
+  /* scripture library */
+  h += '<h2 class="secttl">我的经文库</h2>' +
+    '<p class="small dim" style="margin-top:4px;line-height:1.7">已预置《心经》和《金刚经》，诵经默认用《心经》；两部经都可以像其他文本一样编辑、删除，删掉后可一键恢复。你也可以再添加自己输入或粘贴的文本。功课时在上方歌词区逐行显示、自动滚动。</p>' +
+    scriptureLibraryHTML();
+  /* dedication template */
+  h += '<h2 class="secttl">我的回向文模板</h2>' + dedicationFormHTML();
+  /* export & data */
+  h += '<h2 class="secttl">记录与数据</h2>' + exportHTML() + clearHTML();
+  h += '<p class="small dim" style="margin-top:32px;line-height:1.7">隐私：全部数据只保存在这台设备自己的浏览器里，无账号、不上传、不联网同步，不采集位置与通讯录，不接第三方统计。换设备或清除浏览器数据后记录会消失，请用上面的导出留底。本应用不设内购、捐赠入口与排行榜。</p>';
+  if (ui.meError) h += '<p class="err" style="margin-top:12px">' + esc(ui.meError) + '</p>';
+  h += '</div>';
+  return h;
+}
+function totalCard(label, value){
+  return '<div class="totalcard"><p class="small dim">' + label + '</p><p class="serif" style="margin-top:4px;font-size:20px;font-weight:600">' + value + '</p></div>';
+}
+function meChooseTheme(theme){ DB.settings.theme = theme; saveDB(); render(); }
+function meSetSkin(theme, skinId){
+  if (theme === "han") DB.settings.skinHan = skinId; else DB.settings.skinTibetan = skinId;
+  saveDB();
+  render();
+}
+function baselineHTML(){
+  var s = DB.settings;
+  if (!ui.baselineOpen) {
+    return '<button type="button" class="btn-ghost" style="margin-top:12px;width:100%;color:var(--accent)" onclick="ui.baselineOpen=true;render()">登记以往功课数量（可选）</button>';
+  }
+  function num(label, val, id){
+    return '<div><label for="' + id + '" style="font-size:14px">' + label + '</label>' +
+      '<input id="' + id + '" type="number" inputmode="numeric" min="0" value="' + val + '" class="input" style="margin-top:4px;background:var(--surface)"></div>';
+  }
+  return '<div style="margin-top:12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);padding:16px">' +
+    '<p style="font-size:14px" class="dim">把开始用这个佛堂之前的累计填进来，总览会一起计算。不强制。</p>' +
+    '<div style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:12px">' +
+      num("大礼拜（次）", s.baselineProstration, "base-p") +
+      num("持咒（次）", s.baselineMantra, "base-m") +
+      num("诵经（遍）", s.baselineRecite, "base-r") +
+      num("打坐（分钟）", s.baselineMeditationMinutes, "base-med") +
+    '</div>' +
+    '<div style="margin-top:12px;display:flex;gap:8px">' +
+      '<button type="button" class="btn-deep" style="flex:1" onclick="saveBaseline()">保存</button>' +
+      '<button type="button" class="btn-ghost" onclick="ui.baselineOpen=false;render()">取消</button>' +
+    '</div></div>';
+}
+function saveBaseline(){
+  function v(id){ var n = Number(document.getElementById(id).value); return isFinite(n) ? Math.max(0, Math.floor(n)) : 0; }
+  var s = DB.settings;
+  s.baselineProstration = v("base-p"); s.baselineMantra = v("base-m");
+  s.baselineRecite = v("base-r"); s.baselineMeditationMinutes = v("base-med");
+  saveDB();
+  ui.baselineOpen = false;
+  render();
+}
+function scriptureLibraryHTML(){
+  var h = '<div style="margin-top:12px">';
+  if (DB.scriptures.length > 0) {
+    h += '<ul class="scrlist" style="display:flex;flex-direction:column;gap:10px;list-style:none">';
+    DB.scriptures.forEach(function(x){
+      h += '<li><div style="display:flex;align-items:center;gap:8px">' +
+        '<span class="serif" style="font-size:16px;font-weight:600">' + esc(x.name) + '</span>' +
+        '<span class="small dim">' + x.body.replace(/\s/g, "").length + ' 字</span>' +
+        '<span style="margin-left:auto;display:flex;gap:4px">' +
+          '<button type="button" class="iconbtn" aria-label="编辑' + esc(x.name) + '" onclick="scrEdit(' + x.id + ')">' + ic(ICONS.pencil, 17) + '</button>' +
+          '<button type="button" class="iconbtn" aria-label="删除' + esc(x.name) + '" onclick="scrDelete(' + x.id + ')">' + ic(ICONS.trash, 17) + '</button>' +
+        '</span></div>' +
+        '<p class="clamp2 dim" style="margin-top:4px;font-size:14px;line-height:1.7">' + esc(x.body.slice(0, 80)) + '</p></li>';
+    });
+    h += '</ul>';
+  }
+  var missing = ["心经","金刚经"].filter(function(n){ return !DB.scriptures.some(function(x){ return x.name === n; }); });
+  if (missing.length > 0)
+    h += '<button type="button" class="btn-ghost" style="margin-top:12px;width:100%;color:var(--accent)" onclick="scrRestore()">恢复默认经文（' + missing.map(function(n){ return "《" + n + "》"; }).join("、") + '）</button>';
+  h += '<div style="margin-top:12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);padding:16px">' +
+    '<p class="serif" style="font-size:16px;font-weight:600">' + (ui.scrEditingId ? "编辑文本" : "添加一篇") + '</p>' +
+    '<label style="display:block;margin-top:12px;font-size:14px" for="scr-name">名称（自己起）</label>' +
+    '<input id="scr-name" class="input" style="margin-top:4px;background:var(--surface)" placeholder="例如：我每日诵的那一部" value="' + esc(ui.scrName) + '" oninput="ui.scrName=this.value">' +
+    '<label style="display:block;margin-top:12px;font-size:14px" for="scr-body">原文（粘贴或输入，一行一句滚动更顺）</label>' +
+    '<textarea id="scr-body" rows="6" class="input serif" style="margin-top:4px;background:var(--surface)" placeholder="把你自己的文本粘贴到这里…" oninput="ui.scrBody=this.value">' + esc(ui.scrBody) + '</textarea>' +
+    (ui.scrError ? '<p class="err" style="margin-top:8px">' + esc(ui.scrError) + '</p>' : "") +
+    '<div style="margin-top:12px;display:flex;gap:8px">' +
+      '<button type="button" class="btn-deep" style="flex:1;display:flex;align-items:center;justify-content:center;gap:6px" onclick="scrSubmit()">' + ic(ICONS[ui.scrEditingId ? "pencil" : "plus"], 16) + (ui.scrEditingId ? "保存修改" : "存入经文库") + '</button>' +
+      (ui.scrEditingId ? '<button type="button" class="btn-ghost" style="display:flex;align-items:center;gap:4px" onclick="scrCancelEdit()">' + ic(ICONS.x, 16) + '取消</button>' : "") +
+    '</div></div></div>';
+  return h;
+}
+function scrEdit(id){
+  for (var i = 0; i < DB.scriptures.length; i++) {
+    if (DB.scriptures[i].id === id) {
+      ui.scrEditingId = id; ui.scrName = DB.scriptures[i].name; ui.scrBody = DB.scriptures[i].body; ui.scrError = "";
+    }
+  }
+  render();
+}
+function scrCancelEdit(){ ui.scrEditingId = null; ui.scrName = ""; ui.scrBody = ""; ui.scrError = ""; render(); }
+function scrDelete(id){
+  DB.scriptures = DB.scriptures.filter(function(x){ return x.id !== id; });
+  if (ui.scrEditingId === id) scrCancelEditSilent();
+  saveDB();
+  render();
+}
+function scrCancelEditSilent(){ ui.scrEditingId = null; ui.scrName = ""; ui.scrBody = ""; ui.scrError = ""; }
+function scrRestore(){ ensureDefaultScriptures(); saveDB(); render(); }
+function scrSubmit(){
+  var name = (document.getElementById("scr-name").value || "").trim();
+  var body = (document.getElementById("scr-body").value || "").trim();
+  if (!name) { ui.scrError = "先给这篇文本起个名字"; ui.scrName = name; ui.scrBody = body; render(); return; }
+  if (!body) { ui.scrError = "文本还是空的，粘贴或输入你自己的文本"; ui.scrName = name; ui.scrBody = body; render(); return; }
+  if (ui.scrEditingId) {
+    DB.scriptures.forEach(function(x){ if (x.id === ui.scrEditingId) { x.name = name; x.body = body; } });
+  } else {
+    DB.scriptures.unshift({ id: DB.nextId++, name: name, body: body, createdAt: new Date().toISOString() });
+  }
+  saveDB();
+  scrCancelEditSilent();
+  render();
+}
+function dedicationFormHTML(){
+  var text = ui.dedText != null ? ui.dedText : DB.settings.dedicationTemplate;
+  return '<div style="margin-top:12px">' +
+    '<p class="small dim" style="line-height:1.7">把你自己的回向文粘贴到这里存为模板，每次功课结束时会显示出来。应用不预置回向文。</p>' +
+    '<textarea rows="4" class="input serif" style="margin-top:8px;background:var(--surface)" aria-label="我的回向文模板" placeholder="粘贴你自己的回向文…" oninput="ui.dedText=this.value">' + esc(text) + '</textarea>' +
+    '<button type="button" class="btn-soft" style="margin-top:8px;width:100%" onclick="saveDedication()">' + (ui.dedSaved ? "已保存" : "保存模板") + '</button></div>';
+}
+function saveDedication(){
+  var ta = document.querySelector('textarea[aria-label="我的回向文模板"]');
+  DB.settings.dedicationTemplate = ta ? ta.value : (ui.dedText || "");
+  ui.dedText = null;
+  saveDB();
+  ui.dedSaved = true;
+  render();
+  setTimeout(function(){ ui.dedSaved = false; if (view === "me") render(); }, 2000);
+}
+function buildExportText(){
+  var s = DB.settings;
+  var names = { prostration:"大礼拜", mantra:"持咒", recite:"诵经", meditation:"打坐" };
+  var lines = ["随身佛堂 · 功课记录", ""];
+  lines.push("以往登记：大礼拜 " + s.baselineProstration + " 次，持咒 " + s.baselineMantra + " 次，诵经 " + s.baselineRecite + " 遍，打坐 " + s.baselineMeditationMinutes + " 分钟");
+  lines.push("");
+  DB.sessions.forEach(function(x){
+    var d = new Date(x.createdAt);
+    var date = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+    var parts = [date + " " + (names[x.type] || x.type)];
+    if (x.label) parts.push(x.label);
+    if (x.count > 0) parts.push(x.count + " 次");
+    if (x.durationSec > 0) parts.push(Math.floor(x.durationSec / 60) + " 分 " + (x.durationSec % 60) + " 秒");
+    if (x.dedication) parts.push("回向：" + x.dedication);
+    lines.push(parts.join(" · "));
+  });
+  return lines.join("\n");
+}
+function exportHTML(){
+  var h = '<div style="margin-top:12px">' +
+    '<button type="button" class="btn-ghost" style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--accent)" onclick="doExport()">' + ic(ICONS.download, 16) + '导出功课记录（文本）</button>';
+  if (ui.exportText) {
+    h += '<textarea readonly rows="8" class="input" style="margin-top:8px;background:var(--surface);font-size:14px;line-height:1.7" aria-label="导出的功课记录">' + esc(ui.exportText) + '</textarea>' +
+      '<a href="data:text/plain;charset=utf-8,' + encodeURIComponent(ui.exportText) + '" download="功课记录.txt" style="margin-top:8px;display:block;border-radius:10px;background:var(--surface2);padding:10px 16px;text-align:center;font-size:14px;color:var(--text);text-decoration:none">下载为文本文件</a>';
+  }
+  h += '</div>';
+  return h;
+}
+function doExport(){ ui.exportText = buildExportText(); render(); }
+function clearHTML(){
+  if (ui.clearConfirm) {
+    return '<div style="margin-top:16px;border:1px solid rgba(127,29,29,.6);border-radius:var(--radius);background:var(--surface);padding:16px">' +
+      '<p style="font-size:14px;line-height:1.7">会清掉风格选择、造像、供品、经文库与全部功课记录，回到第一次打开的样子。确定吗？</p>' +
+      '<div style="margin-top:12px;display:flex;gap:8px">' +
+        '<button type="button" style="flex:1;border-radius:10px;background:#7f1d1d;padding:10px 16px;font-size:14px;font-weight:500;color:#fef2f2" onclick="doClear()">确定清空</button>' +
+        '<button type="button" class="btn-ghost" style="flex:1" onclick="ui.clearConfirm=false;render()">再想想</button>' +
+      '</div></div>';
+  }
+  return '<div style="margin-top:16px"><button type="button" class="btn-ghost" style="width:100%;color:#fca5a5" onclick="ui.clearConfirm=true;render()">清空全部数据</button></div>';
+}
+function doClear(){
+  try { localStorage.removeItem(LS_KEY); } catch (e) {}
+  loadDB();
+  seedScriptures();
+  view = "shrine"; practiceType = null; P = null;
+  ui = {
+    pickerOpen: false, offerOpen: false,
+    guideChecked: GUIDE_STEPS.map(function(){ return false; }),
+    deityError: "", deityNotice: "", uploadName: "",
+    shrineError: "", meError: "",
+    baselineOpen: false,
+    scrEditingId: null, scrName: "", scrBody: "", scrError: "",
+    dedText: null, dedSaved: false,
+    exportText: "", clearConfirm: false
+  };
+  render();
+}
+
+/* ================= init ================= */
+document.getElementById("deity-file").addEventListener("change", function(e){
+  var f = e.target.files && e.target.files[0];
+  if (f) onDeityFileChosen(f);
+  e.target.value = "";
+});
+loadDB();
+seedScriptures();
+render();
+</script>
+</body>
+</html>
